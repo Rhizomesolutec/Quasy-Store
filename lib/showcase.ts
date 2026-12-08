@@ -73,7 +73,7 @@ export const SHOWCASE_LINES: ShowcaseLine[] = [
     stampColor: "#FFFFFF",
     channel: "03",
     image: "/images/showcase/qusay-made.webp",
-    subs: ["Jacket", "T shirt", "Mhr merch", "Shirt", "Pant", "Perfume"],
+    subs: ["Jacket", "Mhr merch", "Shirt", "Pant", "Perfume"],
   },
   {
     slug: "toys",
@@ -306,7 +306,6 @@ const CARD_IMAGES: Record<string, string> = {
   "hand-picked:hoodie": "/images/showcase/subs/handpicked-hoodie.webp",
 
   "qusay-made:jacket": "/uploads/JACKET.jpg.webp",
-  "qusay-made:t shirt": "/images/showcase/subs/qusaymade-tshirt.webp",
   "qusay-made:mhr merch": "/uploads/MHR-MURCH.jpg.webp",
   "qusay-made:shirt": "/uploads/SHIRT.jpg.webp",
   "qusay-made:pant": "/uploads/PANT.jpg.webp",
