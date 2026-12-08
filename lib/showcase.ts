@@ -305,18 +305,18 @@ const CARD_IMAGES: Record<string, string> = {
   "hand-picked:shirt": "/images/showcase/subs/handpicked-shirt.webp",
   "hand-picked:hoodie": "/images/showcase/subs/handpicked-hoodie.webp",
 
-  "qusay-made:jacket": "/images/showcase/subs/qusaymade-jacket.webp",
+  "qusay-made:jacket": "/uploads/JACKET.jpg.webp",
   "qusay-made:t shirt": "/images/showcase/subs/qusaymade-tshirt.webp",
-  "qusay-made:mhr merch": "/images/showcase/subs/qusaymade-mhr-merch.webp",
-  "qusay-made:shirt": "/images/showcase/subs/qusaymade-shirt.webp",
-  "qusay-made:pant": "/images/showcase/subs/qusaymade-pant.webp",
-  "qusay-made:perfume": "/images/showcase/subs/qusaymade-perfume.webp",
+  "qusay-made:mhr merch": "/uploads/MHR-MURCH.jpg.webp",
+  "qusay-made:shirt": "/uploads/SHIRT.jpg.webp",
+  "qusay-made:pant": "/uploads/PANT.jpg.webp",
+  "qusay-made:perfume": "/uploads/PERFUME.jpg.webp",
 
-  "toys:action figure": "/images/showcase/subs/toys-action-figure.webp",
-  "toys:metal cars": "/images/showcase/subs/toys-metal-cars.webp",
-  "toys:games": "/images/showcase/subs/toys-games.webp",
+  "toys:action figure": "/uploads/Action-Fiqure.jpg.webp",
+  "toys:metal cars": "/uploads/car.jpg.webp",
+  "toys:games": "/uploads/game.jpg.webp",
 };
 
-export function imageForSub(line: ShowcaseLine, sub: string, _products: Product[] = []) {
+export function imageForSub(line: ShowcaseLine, sub: string) {
   return CARD_IMAGES[`${line.slug}:${sub.toLowerCase()}`] || line.image;
 }

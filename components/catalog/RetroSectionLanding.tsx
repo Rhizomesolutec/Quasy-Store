@@ -7,7 +7,6 @@ import { safePublicSrc } from "@/lib/chainImages";
 export function RetroSectionLanding({
   line,
   counts,
-  products = [],
 }: {
   line: ShowcaseLine;
   counts: Record<string, number>;
@@ -51,7 +50,7 @@ export function RetroSectionLanding({
             {line.subs.map((sub, idx) => {
               const count = counts[sub] || 0;
               const plate = String(idx + 1).padStart(2, "0");
-              const image = imageForSub(line, sub, products);
+              const image = imageForSub(line, sub);
               return (
                 <Link key={sub} href={`/${line.slug}/${subToSlug(sub)}`} className="group block h-full">
                   <article className="relative h-full bg-[#14110c] border-2 border-white/40 p-2 sm:p-3 retro-box-shadow transition-colors duration-300 group-hover:border-[#ED5903]">
@@ -69,9 +68,12 @@ export function RetroSectionLanding({
 
                     <div className="relative aspect-square overflow-hidden bg-black border border-[#2a261c]">
                       {image ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={safePublicSrc(image)}
                           alt={sub}
+                          loading="lazy"
+                          decoding="async"
                           className="absolute inset-0 h-full w-full object-cover"
                         />
                       ) : null}

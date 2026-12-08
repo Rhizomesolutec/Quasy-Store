@@ -5,80 +5,93 @@ import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 
 export default function HangingSpider() {
   const [isVisible, setIsVisible] = useState(false);
-  const dimensionsRef = useRef({ minY: 90, maxY: 500 });
+  const dimensionsRef = useRef({ minY: 90, maxY: 500, totalHeight: 1 });
   const lastScrollYRef = useRef(0);
   const lastTimeRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
   const threadHeight = useMotionValue(90);
   const swayRotation = useMotionValue(0);
 
-  // Keep thread height bounds in sync with viewport size.
+  // Keep thread height bounds and total scroll height cached without layout thrashing on scroll.
   useEffect(() => {
     const updateDimensions = () => {
+      const totalHeight = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
       dimensionsRef.current = {
         minY: 90,
         maxY: window.innerHeight - 110,
+        totalHeight,
       };
 
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = totalHeight > 0 ? window.scrollY / totalHeight : 0;
+      const progress = Math.min(1, Math.max(0, window.scrollY / totalHeight));
       const { minY, maxY } = dimensionsRef.current;
       threadHeight.set(minY + progress * (maxY - minY));
     };
 
     updateDimensions();
-    window.addEventListener("resize", updateDimensions);
-    return () => window.removeEventListener("resize", updateDimensions);
+    window.addEventListener("resize", updateDimensions, { passive: true });
+    const ro = new ResizeObserver(updateDimensions);
+    ro.observe(document.documentElement);
+    return () => {
+      window.removeEventListener("resize", updateDimensions);
+      ro.disconnect();
+    };
   }, [threadHeight]);
 
-  // Update thread length + visibility from scroll without re-rendering every frame.
+  // Update thread length, visibility, and on-demand sway physics only while scrolling.
   useEffect(() => {
+    const settleSway = () => {
+      const currentY = window.scrollY;
+      const now = performance.now();
+      const dy = currentY - lastScrollYRef.current;
+      const dt = Math.max(1, now - lastTimeRef.current);
+
+      const velocity = dy / dt;
+      const targetRotation = Math.max(-15, Math.min(15, velocity * 4.5));
+      const currentRotation = swayRotation.get();
+      const nextRotation = currentRotation + (targetRotation - currentRotation) * 0.12;
+      swayRotation.set(nextRotation);
+
+      lastScrollYRef.current = currentY;
+      lastTimeRef.current = now;
+
+      if (Math.abs(dy) > 0.1 || Math.abs(nextRotation) > 0.05) {
+        rafIdRef.current = requestAnimationFrame(settleSway);
+      } else {
+        swayRotation.set(0);
+        rafIdRef.current = null;
+      }
+    };
+
     const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = totalHeight > 0 ? window.scrollY / totalHeight : 0;
-      const { minY, maxY } = dimensionsRef.current;
+      const { minY, maxY, totalHeight } = dimensionsRef.current;
+      const progress = Math.min(1, Math.max(0, window.scrollY / totalHeight));
       threadHeight.set(minY + progress * (maxY - minY));
       setIsVisible((prev) => {
         const next = progress > 0.02;
         return prev === next ? prev : next;
       });
+
+      if (rafIdRef.current === null) {
+        lastTimeRef.current = performance.now();
+        rafIdRef.current = requestAnimationFrame(settleSway);
+      }
     };
 
     lastScrollYRef.current = window.scrollY;
     lastTimeRef.current = performance.now();
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [threadHeight]);
-
-  // Calculate scroll velocity and apply swaying physics via motion values.
-  useEffect(() => {
-    let active = true;
-
-    const tick = () => {
-      if (!active) return;
-
-      const currentY = window.scrollY;
-      const now = performance.now();
-      const dy = currentY - lastScrollYRef.current;
-      const dt = now - lastTimeRef.current;
-
-      if (dt > 0) {
-        const velocity = dy / dt; // pixels per ms
-        const targetRotation = Math.max(-15, Math.min(15, velocity * 4.5));
-        const currentRotation = swayRotation.get();
-        swayRotation.set(currentRotation + (targetRotation - currentRotation) * 0.1);
-      }
-
-      lastScrollYRef.current = currentY;
-      lastTimeRef.current = now;
-      requestAnimationFrame(tick);
-    };
-
-    requestAnimationFrame(tick);
     return () => {
-      active = false;
+      window.removeEventListener("scroll", handleScroll);
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
-  }, [swayRotation]);
+  }, [threadHeight, swayRotation]);
 
   return (
     <AnimatePresence>

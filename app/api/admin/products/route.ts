@@ -70,10 +70,10 @@ function toStoredProduct(body: AdminStoredProduct): AdminStoredProduct {
 
 /** Columns that exist on the live products table — updatedAt is local-only. */
 function toSupabaseProduct(product: AdminStoredProduct) {
-  const { updatedAt: _updatedAt, ...row } = product;
+  const row: Partial<AdminStoredProduct> = { ...product };
+  delete row.updatedAt;
   if (!row.createdAt) {
-    const { createdAt: _createdAt, ...withoutCreatedAt } = row;
-    return withoutCreatedAt;
+    delete row.createdAt;
   }
   return row;
 }

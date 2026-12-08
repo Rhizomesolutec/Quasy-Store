@@ -57,7 +57,7 @@ const SHOWS_GRID = [
     price: 152,
     badgeColor: "#E50914",
     headerLabel: "POWER RELICS",
-    image: "/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp",
+    image: encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
     slug: "cathedral-cuff",
   },
   {
@@ -67,7 +67,7 @@ const SHOWS_GRID = [
     price: 118,
     badgeColor: "#E50914",
     headerLabel: "F.R.I.E.N.D.S OF NIGHT",
-    image: "/images/Nacklace/Bracelet/Bracelet 11/Bracelet 11.webp",
+    image: encodeURI("/images/Nacklace/Bracelet/Bracelet 11/Bracelet 11.webp"),
     slug: "coven-chain-bracelet",
   },
   {
@@ -148,25 +148,27 @@ export default function DetailsPricing() {
     const section = sectionRef.current;
     if (!section) return;
 
-    gsap.fromTo(
-      itemsRef.current,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 1.2,
-        stagger: 0.3,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          end: "bottom 80%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        itemsRef.current,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 1.2,
+          stagger: 0.3,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 80%",
+            end: "bottom 80%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
+    }, section);
 
     return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      ctx.revert();
     };
   }, []);
 

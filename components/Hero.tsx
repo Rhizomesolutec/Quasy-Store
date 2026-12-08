@@ -1,80 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import SequenceCanvas, { type SequenceCanvasHandle } from "./SequenceCanvas";
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface HeroProps {
-  isMobileSequenceAvailable?: boolean;
-}
-
-export default function Hero({ isMobileSequenceAvailable = false }: HeroProps) {
+export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const sequenceCanvasRef = useRef<SequenceCanvasHandle | null>(null);
-  const sequenceVisibleRef = useRef(true);
   const titleContainerRef = useRef<HTMLDivElement>(null);
 
-  const [isSequenceVisible, setIsSequenceVisible] = useState(true);
   const [spiderRecoil, setSpiderRecoil] = useState(false);
 
-  // PNG Sequence Background state
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  });
-
-  // Handle prefers-reduced-motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleChange = () => setPrefersReducedMotion(mediaQuery.matches);
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  const handleSequenceProgress = useCallback((_loaded: number, _total: number) => {
-    // Sequence still preloads in the background; no blocking overlay.
-  }, []);
-
-  const handleSequenceLoaded = useCallback(() => {
-    sequenceVisibleRef.current = true;
-    setIsSequenceVisible(true);
-  }, []);
-
-  // GSAP Scroll Trigger to pin the Hero section and track frame progress
-  useEffect(() => {
-    if (!containerRef.current || prefersReducedMotion) return;
-
-    const trigger = ScrollTrigger.create({
-      trigger: containerRef.current,
-      start: "top top",
-      end: "+=220%", // Pinned scroll height (increased scroll length for smooth playback)
-      pin: true,
-      pinSpacing: true, // Explicitly enable pinSpacing to isolate sections
-      scrub: true,
-      onUpdate: (self) => {
-        const progress = self.progress;
-        sequenceCanvasRef.current?.setProgress(progress);
-
-        const shouldShowSequence = progress < 0.995;
-        if (shouldShowSequence !== sequenceVisibleRef.current) {
-          sequenceVisibleRef.current = shouldShowSequence;
-          setIsSequenceVisible(shouldShowSequence);
-        }
-      },
-    });
-
-    sequenceCanvasRef.current?.setProgress(0);
-    sequenceVisibleRef.current = true;
-    setIsSequenceVisible(true);
-
-    return () => {
-      trigger.kill();
-    };
-  }, [prefersReducedMotion]);
   // Letter array for dropping animation
   const titleLetters = ["Q", "U", "S", "A", "Y"];
 
@@ -83,17 +17,15 @@ export default function Hero({ isMobileSequenceAvailable = false }: HeroProps) {
       ref={containerRef}
       className="relative w-full min-h-[100vh] bg-vintage-bg overflow-hidden flex flex-col justify-center items-center py-16 px-6 lg:px-16 z-0 select-none"
     >
-      {/* PNG Sequence Background Canvas Wrapper (fades out completely when animation finishes) */}
-      <div
-        className="absolute inset-0 w-full h-full pointer-events-none z-0 transition-opacity duration-300"
-        style={{ opacity: isSequenceVisible ? 1 : 0 }}
-      >
-        <SequenceCanvas
-          ref={sequenceCanvasRef}
-          onProgress={handleSequenceProgress}
-          onLoaded={handleSequenceLoaded}
-          prefersReducedMotion={prefersReducedMotion}
-          isMobileSequenceAvailable={isMobileSequenceAvailable}
+      {/* Hero Background Image */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none z-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/qusay hero image.webp"
+          alt="Qusay Store"
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-full object-cover object-center"
         />
       </div>
 

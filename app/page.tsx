@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import Hero from "@/components/Hero";
 import DetailsPricing from "@/components/DetailsPricing";
 import HangingSpider from "@/components/HangingSpider";
@@ -22,8 +20,6 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const mobileSequencePath = path.join(process.cwd(), "public", "images", "hero-mobile");
-  const isMobileSequenceAvailable = fs.existsSync(mobileSequencePath);
   const [{ products }, { categories }] = await Promise.all([
     getCatalogProducts(),
     getCatalogCategories(),
@@ -37,7 +33,7 @@ export default async function Home() {
       <HangingSpider />
 
       <div className="w-full block">
-        <Hero isMobileSequenceAvailable={isMobileSequenceAvailable} />
+        <Hero />
       </div>
 
       <HandmadeShowcase />
