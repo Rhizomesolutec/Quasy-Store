@@ -3,6 +3,7 @@ import { formatPrice } from "./utils";
 
 export interface WhatsAppOrderItem {
   name: string;
+  line?: string;
   category?: string;
   variant?: string;
   size?: string;
@@ -47,8 +48,14 @@ export function buildOrderMessage(order: WhatsAppOrderDetails): string {
     lines.push(
       `${idx + 1}. ${item.name}${variant ? ` (${variant})` : ""}`
     );
-    if (item.category) {
-      lines.push(`   Category: ${item.category}`);
+    const lineLabel = item.line?.trim();
+    const categoryLabel = item.category?.trim();
+    if (lineLabel && categoryLabel && lineLabel.toLowerCase() !== categoryLabel.toLowerCase()) {
+      lines.push(`   Section: ${lineLabel} | Category: ${categoryLabel}`);
+    } else if (lineLabel) {
+      lines.push(`   Section: ${lineLabel}`);
+    } else if (categoryLabel) {
+      lines.push(`   Category: ${categoryLabel}`);
     }
     lines.push(
       `   Qty ${item.quantity} x ${formatPrice(item.price)} = ${formatPrice(

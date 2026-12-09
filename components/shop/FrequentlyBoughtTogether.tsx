@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { Product } from "@/lib/types";
+import { productLineName } from "@/lib/showcase";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/Button";
@@ -67,6 +68,7 @@ export function FrequentlyBoughtTogether({ main, companions }: { main: Product; 
                   productId: p.id,
                   slug: p.slug,
                   name: p.name,
+                  line: productLineName(p),
                   category: p.category,
                   price: p.price,
                   image: p.images[0],

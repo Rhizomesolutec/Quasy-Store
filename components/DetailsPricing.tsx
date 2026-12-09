@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { productLineName } from "@/lib/showcase";
 import type { Product } from "@/lib/types";
 
 const SHOWS_GRID = [
@@ -209,6 +210,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
             "Hand-finished chain piece from the latest Qusay Store drop.",
           variant: chainMatch.variantLabel || chainMatch.category || "Chain Edition",
           badge: chainMatch.category || "Chain Drop",
+          line: productLineName(chainMatch) || "Handmade",
         }
       : {
           id: "1",
@@ -220,6 +222,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
             "Designed to drape perfectly across the collarbone, the intricate chain links balance the striking weight of the pendant.",
           variant: "Aged Sterling Silver",
           badge: "Chain Drop",
+          line: "Handmade",
         };
 
     const bracelet = braceletMatch
@@ -238,6 +241,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           variant:
             braceletMatch.variantLabel || braceletMatch.category || "Bracelet Edition",
           badge: braceletMatch.category || "Bracelet Drop",
+          line: productLineName(braceletMatch) || "Hand Picked",
         }
       : {
           id: "5",
@@ -249,6 +253,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
             "Sculpted links and oxidized detailing built to sit heavy on the wrist.",
           variant: "Aged Sterling Silver",
           badge: "Bracelet Drop",
+          line: "Hand Picked",
         };
 
     return { chainSpotlight: chain, braceletSpotlight: bracelet };
@@ -258,6 +263,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
     id: string;
     slug: string;
     name: string;
+    line?: string;
     category?: string;
     price: number;
     image: string;
@@ -267,6 +273,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
       productId: product.id,
       slug: product.slug,
       name: product.name,
+      line: product.line,
       category: product.category,
       price: product.price,
       image: product.image,
@@ -404,6 +411,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
                       id: chainSpotlight.id,
                       slug: chainSpotlight.slug,
                       name: chainSpotlight.name,
+                      line: chainSpotlight.line,
                       category: chainSpotlight.badge,
                       price: chainSpotlight.price,
                       image: chainSpotlight.image,
@@ -460,6 +468,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
                       id: braceletSpotlight.id,
                       slug: braceletSpotlight.slug,
                       name: braceletSpotlight.name,
+                      line: braceletSpotlight.line,
                       category: braceletSpotlight.badge,
                       price: braceletSpotlight.price,
                       image: braceletSpotlight.image,

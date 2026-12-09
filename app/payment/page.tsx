@@ -10,6 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
 import { buildOrderWhatsAppUrl, isWhatsAppConfigured } from "@/lib/whatsapp";
 import { useCatalogProducts } from "@/lib/useCatalogProducts";
+import { SHOWCASE_LINES, belongsToLine, productLineName } from "@/lib/showcase";
 
 const DOMESTIC_SHIPPING = 70;
 
@@ -51,10 +52,22 @@ export default function PaymentPage() {
   const shipping = cart.length === 0 ? 0 : DOMESTIC_SHIPPING;
   const total = subtotal + shipping;
 
-  const resolveItemCategory = (productId: string, slug: string, existing?: string) => {
-    if (existing) return existing;
+  const resolveItemMeta = (
+    productId: string,
+    slug: string,
+    existingLine?: string,
+    existingCategory?: string
+  ) => {
     const match = products.find((p) => p.id === productId || p.slug === slug);
-    return match?.category || "";
+    const line =
+      existingLine ||
+      (match
+        ? productLineName(match) ||
+          SHOWCASE_LINES.find((l) => belongsToLine(match, l))?.name ||
+          ""
+        : "");
+    const category = existingCategory || match?.category || "";
+    return { line, category };
   };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
@@ -75,14 +88,23 @@ export default function PaymentPage() {
       city: city.trim(),
       postalCode: postalCode.trim(),
       shippingZone,
-      items: cart.map((item) => ({
-        name: item.name,
-        category: resolveItemCategory(item.productId, item.slug, item.category),
-        variant: item.variant,
-        size: item.size,
-        quantity: item.quantity,
-        price: item.price,
-      })),
+      items: cart.map((item) => {
+        const { line, category } = resolveItemMeta(
+          item.productId,
+          item.slug,
+          item.line,
+          item.category
+        );
+        return {
+          name: item.name,
+          line,
+          category,
+          variant: item.variant,
+          size: item.size,
+          quantity: item.quantity,
+          price: item.price,
+        };
+      }),
       subtotal,
       shipping,
       total,

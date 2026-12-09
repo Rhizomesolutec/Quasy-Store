@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { AnimatePresence, motion } from "framer-motion";
 import { Product } from "@/lib/types";
+import { productLineName } from "@/lib/showcase";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { Rating } from "@/components/ui/Rating";
@@ -116,6 +117,7 @@ export function QuickViewModal({ product, onClose }: { product: Product | null; 
                         productId: product.id,
                         slug: product.slug,
                         name: product.name,
+                        line: productLineName(product),
                         category: product.category,
                         price: product.price,
                         image: product.images[0],

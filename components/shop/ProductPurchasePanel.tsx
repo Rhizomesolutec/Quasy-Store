@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/types";
+import { productLineName } from "@/lib/showcase";
 import { formatPrice, clamp } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -33,6 +34,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
         productId: product.id,
         slug: product.slug,
         name: product.name,
+        line: productLineName(product),
         category: product.category,
         price: product.price,
         image: product.images[0],
