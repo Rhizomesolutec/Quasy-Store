@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -14,11 +15,17 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onQuickView }: ProductCardProps) {
   const { isInWishlist, toggleItem } = useWishlist();
+  const [hasHovered, setHasHovered] = useState(false);
   const wished = isInWishlist(product.id);
   const onSale = !!product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
-    <div className="group relative flex flex-col h-full bg-[#171717] border border-[#E50914]/25 p-2.5 sm:p-4 shadow-[0_0_8px_rgba(229,9,20,0.12)] hover:shadow-[0_0_15px_rgba(229,9,20,0.25)] transition-all duration-300 rounded-none relative">
+    <div
+      onMouseEnter={() => {
+        if (!hasHovered) setHasHovered(true);
+      }}
+      className="group relative flex flex-col h-full bg-[#171717] border border-[#E50914]/25 p-2.5 sm:p-4 shadow-[0_0_8px_rgba(229,9,20,0.12)] hover:shadow-[0_0_15px_rgba(229,9,20,0.25)] transition-shadow duration-300 rounded-none"
+    >
       {/* Retro L-corners */}
       <div className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[#FF2A45] pointer-events-none" />
       <div className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[#FF2A45] pointer-events-none" />
@@ -37,11 +44,11 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           alt={product.name}
           fill
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-          className={`opacity-90 transition-all duration-700 ${
-            product.images[1] ? "group-hover:opacity-0" : "group-hover:scale-110 group-hover:opacity-100"
+          className={`opacity-90 transition-[transform,opacity] duration-500 ${
+            product.images[1] ? "group-hover:opacity-0" : "group-hover:scale-105 group-hover:opacity-100"
           }`}
         />
-        {product.images[1] && (
+        {hasHovered && product.images[1] && (
           <ProductImage
             src={product.images[1]}
             alt=""
@@ -59,7 +66,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             </span>
           )}
           {product.isNew && (
-            <span className="bg-[#F5F2EF]/10 border border-[#F5F2EF]/30 text-[#F5F2EF] text-[8px] sm:text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 sm:px-2 sm:py-1 backdrop-blur-sm">
+            <span className="bg-black/75 border border-[#F5F2EF]/30 text-[#F5F2EF] text-[8px] sm:text-[9px] uppercase tracking-widest font-semibold px-1.5 py-0.5 sm:px-2 sm:py-1">
               New
             </span>
           )}

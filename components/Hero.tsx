@@ -36,6 +36,7 @@ export default function Hero() {
         <img
           src="/images/qusay hero image.webp"
           alt="Qusay Store"
+          loading="eager"
           fetchPriority="high"
           decoding="async"
           className="w-full h-full object-cover object-center"

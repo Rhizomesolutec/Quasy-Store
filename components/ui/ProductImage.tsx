@@ -51,6 +51,7 @@ export function ProductImage({
       alt={alt}
       draggable={draggable}
       loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "low"}
       decoding="async"
       onError={() => {
         setBroken((prev) => (prev.includes(current) ? prev : [...prev, current]));
