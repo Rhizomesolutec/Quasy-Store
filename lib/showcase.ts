@@ -285,7 +285,7 @@ const CARD_IMAGES: Record<string, string> = {
 
   "hand-picked:necklace": "/images/showcase/Hand Picked/necklace.webp",
   "hand-picked:bracelet": "/images/showcase/Hand Picked/bracelet.webp",
-  "hand-picked:bag": "/images/showcase/Hand Made/bag.webp",
+  "hand-picked:bag": "/images/showcase/Hand Picked/bag.webp",
   "hand-picked:jacket": "/images/showcase/Hand Picked/jacket.webp",
   "hand-picked:ring": "/images/showcase/Hand Picked/rings.webp",
   "hand-picked:keychain": "/images/showcase/Hand Picked/keychain.webp",
