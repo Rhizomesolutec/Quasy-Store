@@ -74,7 +74,7 @@ export default function Hero() {
             className="flex items-center gap-3 mb-2 justify-center"
           >
             <div className="h-[1px] w-6 bg-[#F5F2EF]/20" />
-            <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#F5F2EF]/55">ESTD 2026</span>
+            <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#F5F2EF]/55">ESTD 2025</span>
             <div className="h-[1px] w-6 bg-[#F5F2EF]/20" />
           </motion.div>
 
@@ -254,7 +254,7 @@ export default function Hero() {
             transition={{ duration: 0.9, delay: 1.1 }}
             className="font-sans text-[8px] sm:text-[10px] md:text-xs tracking-[0.12em] sm:tracking-[0.24em] whitespace-nowrap uppercase text-[#E50914] font-bold mt-2"
           >
-            Forged in Shadow &bull; Wearable Gothic Lore
+            Made in the shadows &bull; Worn in the light
           </motion.p>
         </div>
       </div>

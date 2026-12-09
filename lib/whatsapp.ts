@@ -3,6 +3,7 @@ import { formatPrice } from "./utils";
 
 export interface WhatsAppOrderItem {
   name: string;
+  category?: string;
   variant?: string;
   size?: string;
   quantity: number;
@@ -17,7 +18,7 @@ export interface WhatsAppOrderDetails {
   address?: string;
   city?: string;
   postalCode?: string;
-  shippingZone?: "domestic" | "international";
+  shippingZone?: "domestic";
   items: WhatsAppOrderItem[];
   subtotal: number;
   shipping: number;
@@ -46,6 +47,9 @@ export function buildOrderMessage(order: WhatsAppOrderDetails): string {
     lines.push(
       `${idx + 1}. ${item.name}${variant ? ` (${variant})` : ""}`
     );
+    if (item.category) {
+      lines.push(`   Category: ${item.category}`);
+    }
     lines.push(
       `   Qty ${item.quantity} x ${formatPrice(item.price)} = ${formatPrice(
         item.price * item.quantity
@@ -70,9 +74,7 @@ export function buildOrderMessage(order: WhatsAppOrderDetails): string {
     lines.push(`Address: ${addressParts.join(", ")}`);
   }
   if (order.shippingZone) {
-    lines.push(
-      `Shipping: ${order.shippingZone === "domestic" ? "Domestic" : "International"}`
-    );
+    lines.push("Shipping: Domestic");
   }
   lines.push("");
   lines.push("Please share the payment details to complete this order.");

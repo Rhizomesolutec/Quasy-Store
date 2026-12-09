@@ -116,6 +116,7 @@ export function QuickViewModal({ product, onClose }: { product: Product | null; 
                         productId: product.id,
                         slug: product.slug,
                         name: product.name,
+                        category: product.category,
                         price: product.price,
                         image: product.images[0],
                         variant: product.colors[color]?.name ?? product.variantLabel,

@@ -17,10 +17,7 @@ const VALID_COUPONS: Record<string, number> = {
   RELIC15: 0.15,
 };
 
-const SHIPPING_RATES: Record<string, number> = {
-  domestic: 70,
-  international: 70,
-};
+const DOMESTIC_SHIPPING = 70;
 
 export default function CartPage() {
   const { cart, updateQuantity, removeItem, subtotal } = useCart();
@@ -28,10 +25,9 @@ export default function CartPage() {
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; rate: number } | null>(null);
   const [couponError, setCouponError] = useState("");
-  const [shippingZone, setShippingZone] = useState<"domestic" | "international">("domestic");
 
   const discount = appliedCoupon ? subtotal * appliedCoupon.rate : 0;
-  const shipping = cart.length === 0 ? 0 : SHIPPING_RATES[shippingZone];
+  const shipping = cart.length === 0 ? 0 : DOMESTIC_SHIPPING;
   const total = subtotal - discount + shipping;
 
   const recommended = useMemo(() => {
@@ -154,17 +150,12 @@ export default function CartPage() {
                   <p className="font-sans text-[9px] text-[#F5F2EF]/30 mt-2">Try QUSAY10 or RELIC15</p>
                 </div>
 
-                {/* Shipping estimator */}
+                {/* Shipping */}
                 <div>
-                  <p className="font-sans text-[10px] uppercase tracking-widest text-[#F5F2EF]/50 mb-2">Estimate Shipping</p>
-                  <select
-                    value={shippingZone}
-                    onChange={(e) => setShippingZone(e.target.value as "domestic" | "international")}
-                    className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3 py-2 text-xs text-[#F5F2EF] outline-none focus:border-[#E50914]/50"
-                  >
-                    <option value="domestic">Domestic — {formatPrice(SHIPPING_RATES.domestic)}</option>
-                    <option value="international">International — {formatPrice(SHIPPING_RATES.international)}</option>
-                  </select>
+                  <p className="font-sans text-[10px] uppercase tracking-widest text-[#F5F2EF]/50 mb-2">Shipping</p>
+                  <div className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3 py-2 text-xs text-[#F5F2EF]">
+                    Domestic Shipping — {formatPrice(DOMESTIC_SHIPPING)}
+                  </div>
                 </div>
 
                 <div className="space-y-2 pt-4 border-t border-white/[0.06] font-sans text-xs uppercase tracking-widest text-[#F5F2EF]/60">

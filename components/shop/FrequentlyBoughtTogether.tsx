@@ -67,6 +67,7 @@ export function FrequentlyBoughtTogether({ main, companions }: { main: Product; 
                   productId: p.id,
                   slug: p.slug,
                   name: p.name,
+                  category: p.category,
                   price: p.price,
                   image: p.images[0],
                   variant: p.variantLabel,

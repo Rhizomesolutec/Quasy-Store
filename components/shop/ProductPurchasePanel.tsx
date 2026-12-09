@@ -33,6 +33,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
         productId: product.id,
         slug: product.slug,
         name: product.name,
+        category: product.category,
         price: product.price,
         image: product.images[0],
         variant: product.colors[color]?.name ?? product.variantLabel,

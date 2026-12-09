@@ -32,7 +32,7 @@ const TIMELINE = [
   { year: "1962", title: "The Vault Closes", body: "The workshop shutters. Moulds and sketches are archived, believed lost for decades." },
   { year: "2019", title: "Rediscovery", body: "The original moulds resurface at an estate sale, sparking the idea to restore the catalog." },
   { year: "2023", title: "Qusay Store Founded", body: "The Arachnid Requiem collection launches — the first reissue from the restored catalog." },
-  { year: "2026", title: "Three Collections Strong", body: "Midnight Coven and Gilded Relics expand the language beyond the flagship silhouette." },
+  { year: "2025", title: "Three Collections Strong", body: "Midnight Coven and Gilded Relics expand the language beyond the flagship silhouette." },
 ];
 
 const WHY_US = [

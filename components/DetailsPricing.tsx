@@ -258,6 +258,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
     id: string;
     slug: string;
     name: string;
+    category?: string;
     price: number;
     image: string;
     variant?: string;
@@ -266,6 +267,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
       productId: product.id,
       slug: product.slug,
       name: product.name,
+      category: product.category,
       price: product.price,
       image: product.image,
       variant: product.variant || "Signature Edition",
@@ -402,6 +404,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
                       id: chainSpotlight.id,
                       slug: chainSpotlight.slug,
                       name: chainSpotlight.name,
+                      category: chainSpotlight.badge,
                       price: chainSpotlight.price,
                       image: chainSpotlight.image,
                       variant: chainSpotlight.variant,
@@ -457,6 +460,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
                       id: braceletSpotlight.id,
                       slug: braceletSpotlight.slug,
                       name: braceletSpotlight.name,
+                      category: braceletSpotlight.badge,
                       price: braceletSpotlight.price,
                       image: braceletSpotlight.image,
                       variant: braceletSpotlight.variant,

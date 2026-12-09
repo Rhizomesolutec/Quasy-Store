@@ -9,7 +9,7 @@ const FAQ_ITEMS = [
   {
     title: "How long does shipping take?",
     content:
-      "Most orders ship within 2–4 business days and arrive within 5–10 days domestically. International orders typically take 10–18 days.",
+      "Most orders ship within 2–4 business days and arrive within 5–10 days domestically.",
   },
   {
     title: "What is your return policy?",

@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const address = String(body?.address || "").trim();
     const city = String(body?.city || "").trim();
     const postalCode = String(body?.postalCode || "").trim();
-    const shippingZone = body?.shippingZone === "international" ? "international" : "domestic";
+    const shippingZone = "domestic";
     const paymentMethod = String(body?.paymentMethod || "whatsapp");
     const items = normalizeItems(Array.isArray(body?.items) ? body.items : []);
     const total = Number(body?.total);

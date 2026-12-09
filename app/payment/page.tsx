@@ -9,8 +9,9 @@ import { PageHero } from "@/components/ui/PageHero";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
 import { buildOrderWhatsAppUrl, isWhatsAppConfigured } from "@/lib/whatsapp";
+import { useCatalogProducts } from "@/lib/useCatalogProducts";
 
-type ShippingZone = "domestic" | "international";
+const DOMESTIC_SHIPPING = 70;
 
 const STORAGE_SESSION_KEY = "qusay_demo_session_v1";
 
@@ -22,6 +23,7 @@ function readSessionEmail() {
 export default function PaymentPage() {
   const router = useRouter();
   const { cart, subtotal, clearCart } = useCart();
+  const { products } = useCatalogProducts();
 
   // Form States
   const [fullName, setFullName] = useState("");
@@ -30,7 +32,7 @@ export default function PaymentPage() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [postalCode, setPostalCode] = useState("");
-  const [shippingZone, setShippingZone] = useState<ShippingZone>("domestic");
+  const shippingZone = "domestic" as const;
 
   // Transaction States
   const [processing, setProcessing] = useState(false);
@@ -46,8 +48,14 @@ export default function PaymentPage() {
     }
   }, [cart, checkoutSuccess, router]);
 
-  const shipping = cart.length === 0 ? 0 : 70;
+  const shipping = cart.length === 0 ? 0 : DOMESTIC_SHIPPING;
   const total = subtotal + shipping;
+
+  const resolveItemCategory = (productId: string, slug: string, existing?: string) => {
+    if (existing) return existing;
+    const match = products.find((p) => p.id === productId || p.slug === slug);
+    return match?.category || "";
+  };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +77,7 @@ export default function PaymentPage() {
       shippingZone,
       items: cart.map((item) => ({
         name: item.name,
+        category: resolveItemCategory(item.productId, item.slug, item.category),
         variant: item.variant,
         size: item.size,
         quantity: item.quantity,
@@ -303,22 +312,11 @@ export default function PaymentPage() {
                     </div>
                     <div className="sm:col-span-2">
                       <label className="block font-sans text-[9px] uppercase tracking-widest text-[#F5F2EF]/40 mb-1.5">
-                        Shipping Zone
+                        Shipping
                       </label>
-                      <select
-                        id="checkout-shipping-zone"
-                        value={shippingZone}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          if (value === "domestic" || value === "international") {
-                            setShippingZone(value);
-                          }
-                        }}
-                        className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3.5 py-3 text-sm text-[#F5F2EF] outline-none focus:border-[#E50914]/50 transition-all"
-                      >
-                        <option value="domestic">Domestic Shipping — {formatPrice(70)} (2–4 days)</option>
-                        <option value="international">International Shipping — {formatPrice(70)} (5–9 days)</option>
-                      </select>
+                      <div className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3.5 py-3 text-sm text-[#F5F2EF]">
+                        Domestic Shipping — {formatPrice(DOMESTIC_SHIPPING)} (2–4 days)
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -20,7 +20,7 @@ const SOCIALS = [
 const FAQ = [
   {
     title: "How long does shipping take?",
-    content: "Most orders ship within 2–4 business days and arrive within 5–10 days domestically, longer internationally.",
+    content: "Most orders ship within 2–4 business days and arrive within 5–10 days domestically.",
   },
   {
     title: "Do you offer repairs or re-polishing?",
