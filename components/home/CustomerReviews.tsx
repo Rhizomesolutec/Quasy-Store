@@ -174,7 +174,7 @@ export function CustomerReviews({ products }: { products: Product[] }) {
   };
 
   return (
-    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-16 border-t border-white/[0.05] bg-gradient-to-b from-transparent via-[#FF0055]/[0.02] to-transparent">
+    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-16 border-t border-white/[0.05] bg-gradient-to-b from-transparent via-[#FF0055]/[0.02] to-transparent section-defer">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
           <SectionHeader

@@ -160,9 +160,14 @@ export async function getCatalogProducts(): Promise<CatalogResult> {
       return staticCatalog();
     }
 
-    const products = rows
-      .map(normalizeProduct)
-      .sort((a, b) => b.id.localeCompare(a.id));
+    const sortedRows = [...rows].sort((a, b) => {
+      const aTime = Date.parse(asString(a.createdAt)) || 0;
+      const bTime = Date.parse(asString(b.createdAt)) || 0;
+      if (bTime !== aTime) return bTime - aTime;
+      return asString(b.id).localeCompare(asString(a.id));
+    });
+
+    const products = sortedRows.map(normalizeProduct);
 
     return { products, source: "supabase" };
   } catch (err) {

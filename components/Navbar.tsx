@@ -55,15 +55,13 @@ export default function Navbar() {
   } = useCart();
   const { wishlist } = useWishlist();
 
-  // Track page scroll to shrink and blur navbar
+  // Track page scroll to shrink navbar without redundant re-renders
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 40) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      const next = window.scrollY > 40;
+      setIsScrolled((prev) => (prev === next ? prev : next));
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -98,8 +96,8 @@ export default function Navbar() {
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className={`fixed top-0 left-0 w-full z-40 transition-all duration-500 font-sans ${isScrolled
-          ? "py-4 bg-vintage-bg/85 backdrop-blur-md border-b border-[#ED5903]/20 shadow-lg shadow-black/35"
+        className={`fixed top-0 left-0 w-full z-40 transition-colors duration-300 font-sans ${isScrolled
+          ? "py-4 bg-vintage-bg/95 border-b border-[#ED5903]/25 shadow-lg shadow-black/35"
           : "py-6 bg-transparent border-b border-transparent"
           }`}
       >

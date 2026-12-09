@@ -18,8 +18,8 @@ const VALID_COUPONS: Record<string, number> = {
 };
 
 const SHIPPING_RATES: Record<string, number> = {
-  domestic: 8,
-  international: 24,
+  domestic: 70,
+  international: 70,
 };
 
 export default function CartPage() {

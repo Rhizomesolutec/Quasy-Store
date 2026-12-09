@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { categoryToSlug } from "@/lib/products";
 import { isShowcaseCategory } from "@/lib/showcase";
 import type { Product } from "@/lib/types";
@@ -15,37 +15,14 @@ const PREFERRED_ORDER = [
   "Denim Sling Bag",
 ];
 
-const CATEGORY_META: Record<
-  string,
-  { image: string; tagline: string; badge: string }
-> = {
-  Necklaces: {
-    image: encodeURI("/images/Nacklace/Spider Collection/vol 2/vol 2.webp"),
-    tagline: "Chain-drawn pendants built around the house spider motif.",
-    badge: "PENDANTS",
-  },
-  "Glow Dark Necklace": {
-    image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 11/vol 11.webp"),
-    tagline: "Photoluminescent crystal pieces that charge by day and glow after dark.",
-    badge: "GLOW",
-  },
-  Bracelets: {
-    image: encodeURI("/images/Nacklace/Bracelet/Bracelet 1.webp"),
-    tagline: "Cuffs and chains that translate cathedral scrollwork to the wrist.",
-    badge: "CUFFS",
-  },
-  "Denim Sling Bag": {
-    image: encodeURI("/images/Nacklace/Denim Sling Bag/Bag 1/Denim sling bag 1.webp"),
-    tagline: "Hand-stitched denim carriers finished with industrial metal rings.",
-    badge: "BAGS",
-  },
+const FALLBACK_IMAGES: Record<string, string> = {
+  Necklaces: encodeURI("/images/Nacklace/Spider Collection/vol 2/vol 2.webp"),
+  "Glow Dark Necklace": encodeURI("/images/Nacklace/Glow dark nacklace/vol 11/vol 11.webp"),
+  Bracelets: encodeURI("/images/Nacklace/Bracelet/Bracelet 1.webp"),
+  "Denim Sling Bag": encodeURI("/images/Nacklace/Denim Sling Bag/Bag 1/Denim sling bag 1.webp"),
 };
 
-const DEFAULT_META = {
-  image: "/images/spider-1.webp",
-  tagline: "Original handcrafted gothic relic from the Qusay vault.",
-  badge: "NEW",
-};
+const DEFAULT_FALLBACK_IMAGE = "/images/spider-1.webp";
 
 export function FeaturedCategories({
   products,
@@ -71,7 +48,7 @@ export function FeaturedCategories({
   ].slice(0, 4);
 
   return (
-    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-32">
+    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-32 section-defer">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
           eyebrow="Browse by Type"
@@ -84,10 +61,15 @@ export function FeaturedCategories({
 
         <div className="grid grid-cols-2 gap-3 md:gap-6">
           {ordered.map((category, idx) => {
-            const meta = CATEGORY_META[category] || DEFAULT_META;
-            const count = products.filter(
-              (p) => p.category.toLowerCase() === category.toLowerCase()
-            ).length;
+            const latestWithImage = products.find(
+              (p) =>
+                p.category.toLowerCase() === category.toLowerCase() &&
+                p.images.length > 0 &&
+                Boolean(p.images[0])
+            );
+            const fallbackImage =
+              FALLBACK_IMAGES[category] || DEFAULT_FALLBACK_IMAGE;
+            const image = latestWithImage?.images[0] || fallbackImage;
 
             return (
               <motion.div
@@ -101,12 +83,9 @@ export function FeaturedCategories({
                   href={`/categories/${categoryToSlug(category)}`}
                   className="group relative block aspect-square sm:aspect-[5/4] overflow-hidden rounded-sm bg-black border-2 border-[#ED5903]/70 retro-box-shadow transition-all duration-500 hover:border-[#FFD400]"
                 >
-                  <div className="absolute top-2 left-2 md:top-3 md:left-3 z-20 px-2 py-0.5 md:px-3 md:py-1 text-[9px] md:text-[10px] font-black text-white uppercase tracking-wider border border-black font-mono shadow-sm bg-[#ED5903]">
-                    {meta.badge}
-                  </div>
-
-                  <Image
-                    src={meta.image}
+                  <ProductImage
+                    src={image}
+                    fallbackSrc={fallbackImage}
                     alt={category}
                     fill
                     sizes="50vw"
@@ -114,19 +93,9 @@ export function FeaturedCategories({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-vintage-bg via-vintage-bg/30 to-transparent" />
                   <div className="absolute inset-0 flex flex-col items-start justify-end p-3 sm:p-4 md:p-8">
-                    <span className="font-pixel text-[9px] md:text-[10px] uppercase tracking-wider font-bold mb-1 text-[#FFD400]">
-                      {count} {count === 1 ? "piece" : "pieces"}
-                    </span>
-                    <h3 className="font-heading hollow-cream-text text-sm sm:text-2xl md:text-4xl mb-1 md:mb-2 tracking-wide sm:tracking-wider whitespace-nowrap sm:whitespace-normal transition-all duration-300 group-hover:translate-x-1">
+                    <h3 className="font-heading hollow-cream-text text-sm sm:text-2xl md:text-4xl tracking-wide sm:tracking-wider whitespace-nowrap sm:whitespace-normal transition-all duration-300 group-hover:translate-x-1">
                       {category}
                     </h3>
-                    <p className="hidden sm:block font-sans text-[11px] md:text-xs text-[#F5F2EF]/70 max-w-xs leading-relaxed mb-2 md:mb-4 opacity-0 translate-y-2 transition-all duration-500 group-hover:opacity-100 group-hover:translate-y-0 font-mono">
-                      {meta.tagline}
-                    </p>
-                    <span className="font-mono text-[8px] sm:text-[9px] md:text-[10px] uppercase tracking-wider sm:tracking-widest text-white border-b border-[#ED5903]/50 pb-0.5 sm:pb-1 transition-colors duration-300 flex items-center gap-1 font-bold max-w-full">
-                      <span className="truncate">Explore {category}</span>
-                      <span className="text-[#FFD400] shrink-0">►</span>
-                    </span>
                   </div>
                 </Link>
               </motion.div>

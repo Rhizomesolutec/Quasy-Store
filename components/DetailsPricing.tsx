@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-
-gsap.registerPlugin(ScrollTrigger);
+import { ProductImage } from "@/components/ui/ProductImage";
+import type { Product } from "@/lib/types";
 
 const SHOWS_GRID = [
   {
@@ -132,45 +129,130 @@ const SHOWS_GRID = [
   },
 ];
 
-export default function DetailsPricing() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const itemsRef = useRef<HTMLDivElement[]>([]);
+function isChainProduct(product: Product): boolean {
+  const category = (product.category || "").toLowerCase();
+  const name = (product.name || "").toLowerCase();
+  if (category.includes("keychain") || category.includes("key chain")) return false;
+  if (name.includes("keychain") || name.includes("key chain")) return false;
+  return (
+    category.includes("chain") ||
+    category.includes("necklace") ||
+    category.includes("pendant") ||
+    name.includes("chain") ||
+    name.includes("necklace")
+  );
+}
+
+function isBraceletProduct(product: Product): boolean {
+  const category = (product.category || "").toLowerCase();
+  const name = (product.name || "").toLowerCase();
+  return (
+    category.includes("bracelet") ||
+    category.includes("cuff") ||
+    name.includes("bracelet") ||
+    name.includes("cuff")
+  );
+}
+
+export default function DetailsPricing({ products = [] }: { products?: Product[] }) {
   const { addItem } = useCart();
   const [addedToast, setAddedToast] = useState<string | null>(null);
 
-  const addToRefs = (el: HTMLDivElement | null) => {
-    if (el && !itemsRef.current.includes(el)) {
-      itemsRef.current.push(el);
-    }
-  };
+  // Featured Shows: newest 12 admin products first; newly added items push oldest out automatically.
+  const featuredShows = useMemo(() => {
+    const liveCards = products.slice(0, 12).map((p, idx) => ({
+      id: p.id,
+      channelNo: String(idx + 1).padStart(2, "0"),
+      name: p.name,
+      price: p.price,
+      image: p.images[0] || "/images/spider-1.webp",
+      slug: p.slug,
+    }));
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    if (liveCards.length >= 12) return liveCards;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        itemsRef.current,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: 1.2,
-          stagger: 0.3,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            end: "bottom 80%",
-            toggleActions: "play none none reverse",
-          },
+    const existingSlugs = new Set(liveCards.map((c) => c.slug));
+    const fallbackCards = SHOWS_GRID.filter((s) => !existingSlugs.has(s.slug))
+      .slice(0, 12 - liveCards.length)
+      .map((s, i) => ({
+        id: s.id,
+        channelNo: String(liveCards.length + i + 1).padStart(2, "0"),
+        name: s.name,
+        price: s.price,
+        image: s.image,
+        slug: s.slug,
+      }));
+
+    return [...liveCards, ...fallbackCards];
+  }, [products]);
+
+  // Spotlight: newest Chain/Necklace item + newest Bracelet/Cuff item from admin.
+  const { chainSpotlight, braceletSpotlight } = useMemo(() => {
+    const chainMatch = products.find(isChainProduct) || null;
+    const braceletMatch =
+      products.find(
+        (p) => isBraceletProduct(p) && (!chainMatch || p.id !== chainMatch.id)
+      ) || null;
+
+    const chain = chainMatch
+      ? {
+          id: chainMatch.id,
+          slug: chainMatch.slug,
+          name: chainMatch.name,
+          price: chainMatch.price,
+          image:
+            chainMatch.images[0] ||
+            encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
+          description:
+            chainMatch.description ||
+            chainMatch.tagline ||
+            "Hand-finished chain piece from the latest Qusay Store drop.",
+          variant: chainMatch.variantLabel || chainMatch.category || "Chain Edition",
+          badge: chainMatch.category || "Chain Drop",
         }
-      );
-    }, section);
+      : {
+          id: "1",
+          slug: "arachnid-requiem-necklace",
+          name: "The Arachnid Requiem",
+          price: 185,
+          image: encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
+          description:
+            "Designed to drape perfectly across the collarbone, the intricate chain links balance the striking weight of the pendant.",
+          variant: "Aged Sterling Silver",
+          badge: "Chain Drop",
+        };
 
-    return () => {
-      ctx.revert();
-    };
-  }, []);
+    const bracelet = braceletMatch
+      ? {
+          id: braceletMatch.id,
+          slug: braceletMatch.slug,
+          name: braceletMatch.name,
+          price: braceletMatch.price,
+          image:
+            braceletMatch.images[0] ||
+            encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
+          description:
+            braceletMatch.description ||
+            braceletMatch.tagline ||
+            "Hand-finished bracelet crafted for everyday gothic statement wear.",
+          variant:
+            braceletMatch.variantLabel || braceletMatch.category || "Bracelet Edition",
+          badge: braceletMatch.category || "Bracelet Drop",
+        }
+      : {
+          id: "5",
+          slug: "cathedral-cuff",
+          name: "Cathedral Cuff",
+          price: 152,
+          image: encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
+          description:
+            "Sculpted links and oxidized detailing built to sit heavy on the wrist.",
+          variant: "Aged Sterling Silver",
+          badge: "Bracelet Drop",
+        };
+
+    return { chainSpotlight: chain, braceletSpotlight: bracelet };
+  }, [products]);
 
   const handleAddToCart = (product: {
     id: string;
@@ -178,6 +260,7 @@ export default function DetailsPricing() {
     name: string;
     price: number;
     image: string;
+    variant?: string;
   }) => {
     addItem({
       productId: product.id,
@@ -185,20 +268,20 @@ export default function DetailsPricing() {
       name: product.name,
       price: product.price,
       image: product.image,
-      variant: "Aged Sterling Silver",
+      variant: product.variant || "Signature Edition",
     });
     setAddedToast(`Added ${product.name} to vault!`);
     setTimeout(() => setAddedToast(null), 3000);
   };
 
   return (
-    <section ref={sectionRef} className="w-full md:min-h-screen py-10 md:py-24 px-4 md:px-12 lg:px-24 flex flex-col items-center border-t border-white/[0.05]">
+    <section className="w-full md:min-h-screen py-10 md:py-24 px-4 md:px-12 lg:px-24 flex flex-col items-center border-t border-white/[0.05] section-defer">
       <div className="max-w-6xl w-full flex flex-col gap-10 md:gap-24">
         
         {/* -------------------------------------------------------------
             1. FEATURED SHOWS RETRO CARDS (8-BIT PIXEL RETRO FONT STYLING)
         ------------------------------------------------------------- */}
-        <div ref={addToRefs} className="w-full flex flex-col gap-4">
+        <div className="w-full flex flex-col gap-4">
           
           {/* Header Bar */}
           <div className="flex items-center justify-between mb-1">
@@ -221,9 +304,9 @@ export default function DetailsPricing() {
 
           {/* 6 Grid Cards on Mobile, 12 on Desktop (All 8-bit Pixel Font) */}
           <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
-            {SHOWS_GRID.map((ch, idx) => (
+            {featuredShows.map((ch, idx) => (
               <Link
-                key={ch.id}
+                key={`${ch.id}-${idx}`}
                 href={`/shop/${ch.slug}`}
                 className={`group cursor-pointer bg-[#0a0a0c] border-2 border-[#333] hover:border-[#00FF66] overflow-hidden retro-box-shadow flex flex-col justify-between transition-all duration-300 ${
                   idx >= 6 ? "hidden lg:flex" : ""
@@ -231,7 +314,7 @@ export default function DetailsPricing() {
               >
                 {/* Card Image */}
                 <div className="relative aspect-square w-full bg-black overflow-hidden">
-                  <Image
+                  <ProductImage
                     src={ch.image}
                     alt={ch.name}
                     fill
@@ -259,52 +342,56 @@ export default function DetailsPricing() {
 
 
         {/* -------------------------------------------------------------
-            3. THE ARACHNID REQUIEM SHOWCASE (UNDER FEATURED SHOWS & BROWSE BY CATEGORY)
+            3. SIGNATURE VAULT DROPS SHOWCASE
         ------------------------------------------------------------- */}
         <div className="w-full flex flex-col gap-10 md:gap-24 border-t-2 border-[#222] pt-10 md:pt-16">
           
           {/* Section Header */}
-          <div ref={addToRefs} className="text-center">
+          <div className="text-center">
             <span className="font-mono text-[10px] md:text-xs text-[#E50914] font-bold uppercase tracking-[0.3em] block mb-2 md:mb-3">
-              ● ARCHIVAL SHOWCASE
+              ● LATEST FROM THE VAULT
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-[#F5F2EF] mb-3 md:mb-6">
-              The Arachnid Requiem
+              Signature Vault Drops
             </h2>
             <div className="w-16 md:w-24 h-[2px] bg-gradient-to-r from-[#E50914] via-[#FF2A45] to-[#E50914] mx-auto mb-4 md:mb-8 shadow-[0_0_8px_rgba(229,9,20,0.4)]" />
             <p className="font-mono text-xs md:text-base text-[#F5F2EF]/70 max-w-2xl mx-auto leading-relaxed">
-              A symbol of patience, creativity, and the darker side of beauty. 
-              Meticulously cast in tarnished silver, this piece rests heavy with intention.
+              Freshly released chains and bracelets from Qusay Store — updated automatically whenever new drops arrive.
             </p>
           </div>
 
-          {/* First Product Showcase: Wear the Shadows */}
+          {/* First Product Showcase: Newest Chain Product */}
           <div className="flex flex-row gap-3 sm:gap-5 md:gap-8 lg:gap-20 items-center">
-            <div ref={addToRefs} className="relative w-1/2 aspect-square md:aspect-[4/3] lg:aspect-[4/5] bg-black rounded-sm overflow-hidden border-2 border-[#222] retro-box-shadow">
-              <Image 
-                src={encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp")} 
-                alt="The Arachnid Requiem Spider Necklace" 
-                fill 
+            <Link
+              href={`/shop/${chainSpotlight.slug}`}
+              className="relative w-1/2 aspect-square md:aspect-[4/3] lg:aspect-[4/5] bg-black rounded-sm overflow-hidden border-2 border-[#222] hover:border-[#ED5903] transition-colors retro-box-shadow"
+            >
+              <ProductImage
+                src={chainSpotlight.image}
+                alt={chainSpotlight.name}
+                fill
                 sizes="50vw"
-                className="object-cover" 
+                className="object-cover"
               />
-            </div>
-            <div ref={addToRefs} className="w-1/2 flex flex-col justify-center">
+            </Link>
+            <div className="w-1/2 flex flex-col justify-center">
               <span className="font-pixel text-[8px] sm:text-[10px] uppercase font-bold tracking-wider text-[#E50914] mb-1 md:mb-2">
-                VOL 01
+                CHAIN DROP
               </span>
-              <h3 className="font-heading text-base sm:text-xl md:text-3xl lg:text-4xl text-[#F5F2EF] mb-1 md:mb-4">
-                Wear the Shadows
-              </h3>
-              <p className="font-mono text-[10px] sm:text-xs md:text-sm text-[#F5F2EF]/70 leading-relaxed mb-2 md:mb-8 line-clamp-2 md:line-clamp-none">
-                Designed to drape perfectly across the collarbone, the intricate chain links balance the striking weight of the spider pendant. A statement that doesn&apos;t scream, but whispers.
+              <Link href={`/shop/${chainSpotlight.slug}`}>
+                <h3 className="font-heading text-base sm:text-xl md:text-3xl lg:text-4xl text-[#F5F2EF] hover:text-[#FFD400] transition-colors mb-1 md:mb-4">
+                  {chainSpotlight.name}
+                </h3>
+              </Link>
+              <p className="font-mono text-[10px] sm:text-xs md:text-sm text-[#F5F2EF]/70 leading-relaxed mb-2 md:mb-8 line-clamp-2 md:line-clamp-4">
+                {chainSpotlight.description}
               </p>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2 border-b border-[#222] pb-2 mb-2 md:pb-6 md:mb-8">
                 <span className="font-pixel text-[11px] sm:text-lg md:text-2xl font-bold text-[#FFE600]">
-                  ₹185.00
+                  ₹{chainSpotlight.price.toFixed(2)}
                 </span>
                 <span className="font-pixel text-[8px] sm:text-[10px] text-[#E50914] font-bold uppercase tracking-widest">
-                  ● Limited Edition Restock
+                  ● {chainSpotlight.badge}
                 </span>
               </div>
 
@@ -312,14 +399,15 @@ export default function DetailsPricing() {
                 <button
                   onClick={() =>
                     handleAddToCart({
-                      id: "1",
-                      slug: "arachnid-requiem-necklace",
-                      name: "The Arachnid Requiem",
-                      price: 185,
-                      image: encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
+                      id: chainSpotlight.id,
+                      slug: chainSpotlight.slug,
+                      name: chainSpotlight.name,
+                      price: chainSpotlight.price,
+                      image: chainSpotlight.image,
+                      variant: chainSpotlight.variant,
                     })
                   }
-                  className="bg-black hover:bg-[#00FF66] text-[#00FF66] hover:text-black font-pixel font-bold text-[8px] sm:text-[10px] px-3 py-2 md:px-5 md:py-3 uppercase tracking-wider border-2 border-white/60 hover:border-[#00FF66] retro-box-shadow transition-all active:scale-95 flex items-center gap-2"
+                  className="bg-black hover:bg-[#00FF66] text-[#00FF66] hover:text-black font-pixel font-bold text-[8px] sm:text-[10px] px-3 py-2 md:px-5 md:py-3 uppercase tracking-wider border-2 border-white/60 hover:border-[#00FF66] retro-box-shadow transition-colors active:scale-95 flex items-center gap-2"
                 >
                   <span>ACQUIRE RELIC ►</span>
                 </button>
@@ -327,33 +415,38 @@ export default function DetailsPricing() {
             </div>
           </div>
 
-          {/* Second Product Showcase: The Midnight Glow */}
+          {/* Second Product Showcase: Newest Bracelet Product */}
           <div className="flex flex-row-reverse gap-3 sm:gap-5 md:gap-8 lg:gap-20 items-center">
-            <div ref={addToRefs} className="relative w-1/2 aspect-square md:aspect-[4/3] lg:aspect-[4/5] bg-black rounded-sm overflow-hidden border-2 border-[#222] retro-box-shadow">
-              <Image 
-                src={encodeURI("/images/Nacklace/Glow dark nacklace/vol 7/vol 7.webp")} 
-                alt="Midnight Glow night light necklace" 
-                fill 
+            <Link
+              href={`/shop/${braceletSpotlight.slug}`}
+              className="relative w-1/2 aspect-square md:aspect-[4/3] lg:aspect-[4/5] bg-black rounded-sm overflow-hidden border-2 border-[#222] hover:border-[#ED5903] transition-colors retro-box-shadow"
+            >
+              <ProductImage
+                src={braceletSpotlight.image}
+                alt={braceletSpotlight.name}
+                fill
                 sizes="50vw"
-                className="object-cover" 
+                className="object-cover"
               />
-            </div>
-            <div ref={addToRefs} className="w-1/2 flex flex-col justify-center">
+            </Link>
+            <div className="w-1/2 flex flex-col justify-center">
               <span className="font-pixel text-[8px] sm:text-[10px] uppercase font-bold tracking-wider text-[#E50914] mb-1 md:mb-2">
-                VOL 07
+                BRACELET DROP
               </span>
-              <h3 className="font-heading text-base sm:text-xl md:text-3xl lg:text-4xl text-[#F5F2EF] mb-1 md:mb-4">
-                The Midnight Glow
-              </h3>
-              <p className="font-mono text-[10px] sm:text-xs md:text-sm text-[#F5F2EF]/70 leading-relaxed mb-2 md:mb-8 line-clamp-2 md:line-clamp-none">
-                In the right light, the heart of the spider reveals its true nature. Crafted with a unique luminescent inlay that catches and holds the ambient light of the room.
+              <Link href={`/shop/${braceletSpotlight.slug}`}>
+                <h3 className="font-heading text-base sm:text-xl md:text-3xl lg:text-4xl text-[#F5F2EF] hover:text-[#FFD400] transition-colors mb-1 md:mb-4">
+                  {braceletSpotlight.name}
+                </h3>
+              </Link>
+              <p className="font-mono text-[10px] sm:text-xs md:text-sm text-[#F5F2EF]/70 leading-relaxed mb-2 md:mb-8 line-clamp-2 md:line-clamp-4">
+                {braceletSpotlight.description}
               </p>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2 border-b border-[#222] pb-2 mb-2 md:pb-6 md:mb-8">
                 <span className="font-pixel text-[11px] sm:text-lg md:text-2xl font-bold text-[#FFE600]">
-                  ₹210.00
+                  ₹{braceletSpotlight.price.toFixed(2)}
                 </span>
                 <span className="font-pixel text-[8px] sm:text-[10px] text-[#E50914] font-bold uppercase tracking-widest">
-                  ● Crimson Glow Variant
+                  ● {braceletSpotlight.badge}
                 </span>
               </div>
 
@@ -361,14 +454,15 @@ export default function DetailsPricing() {
                 <button
                   onClick={() =>
                     handleAddToCart({
-                      id: "2",
-                      slug: "midnight-glow-necklace",
-                      name: "The Midnight Glow",
-                      price: 210,
-                      image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 7/vol 7.webp"),
+                      id: braceletSpotlight.id,
+                      slug: braceletSpotlight.slug,
+                      name: braceletSpotlight.name,
+                      price: braceletSpotlight.price,
+                      image: braceletSpotlight.image,
+                      variant: braceletSpotlight.variant,
                     })
                   }
-                  className="bg-black hover:bg-[#00FF66] text-[#00FF66] hover:text-black font-pixel font-bold text-[8px] sm:text-[10px] px-3 py-2 md:px-5 md:py-3 uppercase tracking-wider border-2 border-white/60 hover:border-[#00FF66] retro-box-shadow transition-all active:scale-95 flex items-center gap-2"
+                  className="bg-black hover:bg-[#00FF66] text-[#00FF66] hover:text-black font-pixel font-bold text-[8px] sm:text-[10px] px-3 py-2 md:px-5 md:py-3 uppercase tracking-wider border-2 border-white/60 hover:border-[#00FF66] retro-box-shadow transition-colors active:scale-95 flex items-center gap-2"
                 >
                   <span>ACQUIRE RELIC ►</span>
                 </button>

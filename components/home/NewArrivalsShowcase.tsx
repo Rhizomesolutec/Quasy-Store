@@ -15,7 +15,7 @@ export function NewArrivalsShowcase({ products }: { products: Product[] }) {
   };
 
   return (
-    <section className="w-full py-12 md:py-16 border-t border-white/[0.05] overflow-hidden">
+    <section className="w-full py-12 md:py-16 border-t border-white/[0.05] overflow-hidden section-defer">
       <div className="max-w-7xl mx-auto px-4 md:px-12 lg:px-24">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
           <SectionHeader

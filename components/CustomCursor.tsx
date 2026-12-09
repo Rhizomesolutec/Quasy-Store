@@ -59,7 +59,7 @@ export default function CustomCursor() {
         y: cursorY,
         willChange: "transform",
       }}
-      className="fixed top-0 left-0 w-6 h-6 z-[9999] pointer-events-none select-none filter drop-shadow-[0_0_5px_rgba(229,9,20,0.85)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+      className="fixed top-0 left-0 w-6 h-6 z-[9999] pointer-events-none select-none drop-shadow-[0_1px_3px_rgba(229,9,20,0.6)]"
     >
       <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full text-[#E50914]/85">
         <defs>

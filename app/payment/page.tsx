@@ -46,7 +46,7 @@ export default function PaymentPage() {
     }
   }, [cart, checkoutSuccess, router]);
 
-  const shipping = cart.length === 0 ? 0 : shippingZone === "domestic" ? 8 : 24;
+  const shipping = cart.length === 0 ? 0 : 70;
   const total = subtotal + shipping;
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
@@ -316,8 +316,8 @@ export default function PaymentPage() {
                         }}
                         className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3.5 py-3 text-sm text-[#F5F2EF] outline-none focus:border-[#E50914]/50 transition-all"
                       >
-                        <option value="domestic">Domestic Shipping — {formatPrice(8)} (2–4 days)</option>
-                        <option value="international">International Shipping — {formatPrice(24)} (5–9 days)</option>
+                        <option value="domestic">Domestic Shipping — {formatPrice(70)} (2–4 days)</option>
+                        <option value="international">International Shipping — {formatPrice(70)} (5–9 days)</option>
                       </select>
                     </div>
                   </div>

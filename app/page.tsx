@@ -38,7 +38,7 @@ export default async function Home() {
 
       <HandmadeShowcase />
 
-      <DetailsPricing />
+      <DetailsPricing products={products} />
 
       <FeaturedCategories
         products={products}

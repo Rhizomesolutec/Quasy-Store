@@ -8,7 +8,7 @@ import type { Product } from "@/lib/types";
 export function BestSellersGrid({ products }: { products: Product[] }) {
 
   return (
-    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-16 border-t border-white/[0.05]">
+    <section className="w-full px-4 md:px-12 lg:px-24 py-12 md:py-16 border-t border-white/[0.05] section-defer">
       <div className="max-w-7xl mx-auto">
         <SectionHeader
           eyebrow="Customer Favourites"

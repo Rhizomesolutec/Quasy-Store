@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function Hero() {
@@ -8,6 +8,19 @@ export default function Hero() {
   const titleContainerRef = useRef<HTMLDivElement>(null);
 
   const [spiderRecoil, setSpiderRecoil] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+
+  // Pause hero ambient sway animations once scrolled out of view to keep browsing at 60-120fps
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Letter array for dropping animation
   const titleLetters = ["Q", "U", "S", "A", "Y"];
@@ -88,17 +101,19 @@ export default function Hero() {
                   animate={{
                     opacity: 1,
                     y: 0,
-                    rotate: [-1.8, 1.8, -1.8]
+                    rotate: isInView ? [-1.8, 1.8, -1.8] : 0,
                   }}
                   transition={{
                     y: { type: "spring", stiffness: 70, damping: 11, delay: i * 0.12 + 0.6 },
                     opacity: { duration: 0.5, delay: i * 0.12 + 0.6 },
-                    rotate: {
-                      repeat: Infinity,
-                      duration: 3.5 + i * 0.3,
-                      ease: "easeInOut",
-                      delay: i * 0.12 + 1.2
-                    }
+                    rotate: isInView
+                      ? {
+                          repeat: Infinity,
+                          duration: 3.5 + i * 0.3,
+                          ease: "easeInOut",
+                          delay: i * 0.12 + 1.2,
+                        }
+                      : { duration: 0.2 },
                   }}
                   style={{ transformOrigin: "top center", marginTop: "-6px" }}
                   onMouseEnter={() => {
@@ -107,7 +122,7 @@ export default function Hero() {
                       setTimeout(() => setSpiderRecoil(false), 800);
                     }
                   }}
-                  className="font-heading text-5xl sm:text-6xl md:text-8xl lg:text-[8.5rem] text-[#F5F2EF] uppercase tracking-normal select-none filter drop-shadow-[0_12px_22px_rgba(0,0,0,0.85)] font-bold relative"
+                  className="font-heading text-5xl sm:text-6xl md:text-8xl lg:text-[8.5rem] text-[#F5F2EF] uppercase tracking-normal select-none [text-shadow:0_12px_22px_rgba(0,0,0,0.85)] font-bold relative"
                 >
                   {letter}
 
@@ -146,16 +161,20 @@ export default function Hero() {
                       {/* Hanging Spider Pendant (All Sterling Silver) */}
                       <motion.g
                         animate={{
-                          y: spiderRecoil ? [-5, -15, 0] : [0, 2, 0],
-                          rotate: spiderRecoil ? [0, -10, 8, 0] : [-1, 1, -1]
+                          y: spiderRecoil ? [-5, -15, 0] : isInView ? [0, 2, 0] : 0,
+                          rotate: spiderRecoil ? [0, -10, 8, 0] : isInView ? [-1, 1, -1] : 0,
                         }}
                         transition={{
                           y: spiderRecoil
                             ? { duration: 0.8, ease: "easeInOut" }
-                            : { repeat: Infinity, duration: 4.5, ease: "easeInOut" },
+                            : isInView
+                              ? { repeat: Infinity, duration: 4.5, ease: "easeInOut" }
+                              : { duration: 0.2 },
                           rotate: spiderRecoil
                             ? { duration: 0.8, ease: "easeInOut" }
-                            : { repeat: Infinity, duration: 5.5, ease: "easeInOut" }
+                            : isInView
+                              ? { repeat: Infinity, duration: 5.5, ease: "easeInOut" }
+                              : { duration: 0.2 },
                         }}
                         style={{ transformOrigin: "50px 49px" }}
                       >
@@ -256,8 +275,8 @@ export default function Hero() {
       >
         <span className="font-sans text-[8px] tracking-[0.25em] uppercase text-[#F5F2EF]/60">SCROLL DOWN</span>
         <motion.svg
-          animate={{ y: [0, 5, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+          animate={{ y: isInView ? [0, 5, 0] : 0 }}
+          transition={isInView ? { repeat: Infinity, duration: 1.8, ease: "easeInOut" } : { duration: 0.2 }}
           className="w-3.5 h-3.5 text-[#F5F2EF]/55"
           fill="none"
           viewBox="0 0 24 24"
