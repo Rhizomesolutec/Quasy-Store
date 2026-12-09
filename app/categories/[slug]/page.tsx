@@ -38,9 +38,9 @@ function getCategoryBgImage(category: string): string {
     case "Glow Dark Necklace":
       return "/images/Nacklace/Glow dark nacklace/vol 11/vol 11.webp";
     case "Resin necklace":
-      return "/images/showcase/subs/handmade-resin-necklace.webp";
+      return "/images/showcase/Hand Made/handmade-resin-necklace.webp";
     case "Hoodie":
-      return "/images/showcase/subs/handpicked-hoodie.webp";
+      return "/images/showcase/Hand Picked/hoodi.webp";
     case "Bracelets":
       return "/images/Nacklace/Bracelet/Bracelet 1.webp";
     case "Denim Sling Bag":
