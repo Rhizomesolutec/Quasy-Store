@@ -18,32 +18,9 @@ type DisplayReview = {
   date?: string;
 };
 
-const FALLBACK_TESTIMONIALS: DisplayReview[] = [
-  {
-    id: "fallback-1",
-    author: "M. Ashworth",
-    rating: 5,
-    body: "The filigree work is genuinely intricate in person. Sits perfectly at the collarbone and the finish hasn't dulled after weeks of wear.",
-    productName: "Collector favourite",
-  },
-  {
-    id: "fallback-2",
-    author: "J. Okafor",
-    rating: 5,
-    body: "Exactly as pictured. The packaging alone felt ceremonial — and the piece itself is heavier and finer than I expected.",
-    productName: "Verified purchase",
-  },
-  {
-    id: "fallback-3",
-    author: "R. Delacroix",
-    rating: 5,
-    body: "I get asked about this constantly. The oxidized detailing catches light in a way photos don't do justice to.",
-    productName: "Repeat buyer",
-  },
-];
-
 export function CustomerReviews({ products }: { products: Product[] }) {
   const [reviews, setReviews] = useState<DisplayReview[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [productId, setProductId] = useState("");
   const [author, setAuthor] = useState("");
@@ -81,9 +58,11 @@ export function CustomerReviews({ products }: { products: Product[] }) {
             date: String(r.date || ""),
           })
         );
-        if (!cancelled && cloud.length > 0) setReviews(cloud.slice(0, 9));
+        if (!cancelled) setReviews(cloud.slice(0, 9));
       } catch {
-        // keep fallbacks
+        // leave empty on error
+      } finally {
+        if (!cancelled) setLoadingReviews(false);
       }
     };
 
@@ -110,13 +89,13 @@ export function CustomerReviews({ products }: { products: Product[] }) {
           date: String(r.date || ""),
         })
       );
-      if (cloud.length > 0) setReviews(cloud.slice(0, 9));
+      setReviews(cloud.slice(0, 9));
     } catch {
-      // keep fallbacks
+      // ignore transient error
     }
   };
 
-  const displayReviews = reviews.length > 0 ? reviews.slice(0, 3) : FALLBACK_TESTIMONIALS;
+  const displayReviews = reviews.slice(0, 3);
 
   const resetForm = () => {
     setAuthor("");
@@ -178,9 +157,9 @@ export function CustomerReviews({ products }: { products: Product[] }) {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
           <SectionHeader
-            eyebrow="From the Vault"
+            eyebrow="Customer Reviews"
             title="What Collectors Say"
-            description="Quiet praise from those who wear the relics daily — leave your own assessment below."
+            description="Honest feedback from customers who wear Qusay Store every day."
             align="left"
             className="mb-0"
           />
@@ -252,7 +231,7 @@ export function CustomerReviews({ products }: { products: Product[] }) {
                   type="text"
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="e.g. M. Ashworth"
+                  placeholder="Your name"
                   className="w-full bg-[#1A0A0A] border border-white/[0.08] px-3 py-2.5 text-sm text-[#F5F2EF] outline-none focus:border-[#E50914]/50"
                 />
               </div>
@@ -325,6 +304,15 @@ export function CustomerReviews({ products }: { products: Product[] }) {
           </form>
         )}
 
+        {displayReviews.length === 0 ? (
+          <div className="border border-white/[0.08] bg-[#0a0a0c] p-8 text-center">
+            <p className="font-mono text-xs text-[#F5F2EF]/60">
+              {loadingReviews
+                ? "Loading customer reviews..."
+                : "No customer reviews yet. Be the first to review a piece from Qusay Store."}
+            </p>
+          </div>
+        ) : (
         <div
           className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 scrollbar-thin md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-4"
           style={{ scrollbarWidth: "none" }}
@@ -368,6 +356,7 @@ export function CustomerReviews({ products }: { products: Product[] }) {
             </motion.blockquote>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

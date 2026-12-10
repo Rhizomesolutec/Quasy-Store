@@ -34,28 +34,26 @@ export function ProductReviews({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(
-          `/api/reviews?slug=${encodeURIComponent(productSlug)}`,
-          { cache: "no-store" }
-        );
+        const params = new URLSearchParams();
+        if (productId) params.set("productId", productId);
+        params.set("slug", productSlug);
+        const res = await fetch(`/api/reviews?${params.toString()}`, {
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const json = await res.json();
         const cloud: Review[] = Array.isArray(json.reviews) ? json.reviews : [];
         if (cancelled) return;
 
-        const byId = new Map<string, Review>();
-        for (const r of [...cloud, ...reviews]) {
-          if (r?.id && !byId.has(r.id)) byId.set(r.id, r);
-        }
-        setLocalReviews(Array.from(byId.values()));
+        setLocalReviews(cloud);
       } catch {
-        // keep seed reviews
+        // leave current reviews on transient error
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [productSlug, reviews]);
+  }, [productId, productSlug]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +117,9 @@ export function ProductReviews({
   const averageRating =
     reviewsCount > 0
       ? localReviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount
-      : rating;
+      : count > 0
+        ? rating
+        : 0;
 
   return (
     <div>
@@ -129,7 +129,7 @@ export function ProductReviews({
           <div>
             <Rating value={averageRating} size="md" />
             <p className="font-sans text-[10px] uppercase tracking-widest text-[#F5F2EF]/40 mt-1">
-              Based on {reviewsCount || count} reviews
+              Based on {reviewsCount} {reviewsCount === 1 ? "review" : "reviews"}
             </p>
           </div>
         </div>

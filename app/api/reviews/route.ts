@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { PRODUCTS } from "@/lib/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -102,49 +102,6 @@ async function resolveProduct(
   return null;
 }
 
-function localCatalogProduct(productId?: string, productSlug?: string) {
-  return (
-    PRODUCTS.find(
-      (p) =>
-        (productId && p.id === productId) ||
-        (productSlug && p.slug === productSlug)
-    ) || null
-  );
-}
-
-async function ensureProductRow(
-  supabase: ReturnType<typeof createAdminClient>,
-  product: {
-    id: string;
-    slug: string;
-    name: string;
-    category?: string;
-    collection?: string;
-    price?: number;
-    images?: string[];
-  }
-) {
-  const stub = {
-    id: product.id,
-    slug: product.slug,
-    name: product.name,
-    category: product.category || "Shop",
-    collection: product.collection || null,
-    price: product.price || 0,
-    images: product.images || [],
-    colors: [],
-    sizes: [],
-    details: [],
-    inStock: true,
-  };
-
-  const inserted = await supabase.from("products").upsert([stub], {
-    onConflict: "id",
-    ignoreDuplicates: true,
-  });
-  return inserted.error ? inserted.error : null;
-}
-
 async function refreshProductRating(
   supabase: ReturnType<typeof createAdminClient>,
   productId: string
@@ -179,26 +136,15 @@ export async function GET(request: Request) {
 
     const supabase = createAdminClient();
 
-    // Home / feed: recent reviews across all products.
+    // Home / feed: recent reviews across all products (newest first by rev-<timestamp> id).
     if (!productId && !productSlug) {
       const { data, error } = await supabase
         .from("reviews")
         .select("*")
-        .order("date", { ascending: false })
+        .order("id", { ascending: false })
         .limit(limit);
 
-      if (error) {
-        // Retry without date ordering if column/sort fails.
-        const fallback = await supabase.from("reviews").select("*").limit(limit);
-        if (fallback.error) throw fallback.error;
-        const reviews = await enrichReviewsWithProducts(
-          supabase,
-          (fallback.data || []).map((r) =>
-            normalizeReview(r as Record<string, unknown>)
-          )
-        );
-        return NextResponse.json({ reviews, storage: "supabase" });
-      }
+      if (error) throw error;
 
       const reviews = await enrichReviewsWithProducts(
         supabase,
@@ -207,30 +153,17 @@ export async function GET(request: Request) {
       return NextResponse.json({ reviews, storage: "supabase" });
     }
 
-    let query = supabase.from("reviews").select("*");
-
-    if (productId) query = query.eq("productId", productId);
-    else if (productSlug) query = query.eq("productSlug", productSlug);
-
-    let { data, error } = await query.order("date", { ascending: false });
-
-    if ((error || !data?.length) && productSlug && !productId) {
-      const product =
-        (await resolveProduct(supabase, undefined, productSlug)) ||
-        localCatalogProduct(undefined, productSlug);
-      if (product) {
-        const retry = await supabase
-          .from("reviews")
-          .select("*")
-          .eq("productId", product.id)
-          .order("date", { ascending: false });
-        if (!retry.error) {
-          data = retry.data;
-          error = null;
-        }
-      }
+    let resolvedId = productId;
+    if (!resolvedId && productSlug) {
+      const product = await resolveProduct(supabase, undefined, productSlug);
+      if (product) resolvedId = product.id;
     }
 
+    let query = supabase.from("reviews").select("*");
+    if (resolvedId) query = query.eq("productId", resolvedId);
+    else if (productSlug) query = query.eq("productSlug", productSlug);
+
+    const { data, error } = await query.order("id", { ascending: false });
     if (error) throw error;
 
     return NextResponse.json({
@@ -270,44 +203,20 @@ export async function POST(request: Request) {
     const supabase = createAdminClient();
     const requestedId = body.productId ? String(body.productId) : undefined;
     const requestedSlug = body.productSlug ? String(body.productSlug) : undefined;
-    let product = await resolveProduct(supabase, requestedId, requestedSlug);
-    const local = localCatalogProduct(requestedId, requestedSlug);
+    const product = await resolveProduct(supabase, requestedId, requestedSlug);
 
     if (!product) {
-      const fallback: ReviewProduct = {
-        id: requestedId || local?.id || `p-${Date.now()}`,
-        slug: requestedSlug || local?.slug || "",
-        name: String(body.productName || local?.name || "").trim(),
-        rating: local?.rating || 0,
-        reviewCount: local?.reviewCount || 0,
-      };
-
-      if (!fallback.slug || !fallback.name) {
-        return NextResponse.json(
-          { error: "Choose a product and fill every review field." },
-          { status: 400 }
-        );
-      }
-
-      const ensureError = await ensureProductRow(supabase, {
-        ...fallback,
-        category: local?.category,
-        price: local?.price,
-        images: local?.images,
-      });
-      if (ensureError) {
-        console.warn("Review product stub failed:", ensureError.message);
-      }
-
-      product =
-        (await resolveProduct(supabase, fallback.id, fallback.slug)) || fallback;
+      return NextResponse.json(
+        { error: "Please select a valid product to review." },
+        { status: 400 }
+      );
     }
 
     const payload = {
       id: String(body.id || `rev-${Date.now()}`),
       productId: String(product.id),
       productSlug: String(product.slug),
-      productName: String(product.name || body.productName || local?.name || ""),
+      productName: String(product.name || body.productName || ""),
       author,
       rating,
       title,
@@ -351,6 +260,11 @@ export async function POST(request: Request) {
     }
 
     await refreshProductRating(supabase, String(product.id));
+    revalidatePath("/");
+    revalidatePath("/shop");
+    if (product.slug) {
+      revalidatePath(`/shop/${product.slug}`);
+    }
 
     return NextResponse.json({
       success: true,

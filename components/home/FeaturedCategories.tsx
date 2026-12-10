@@ -53,7 +53,7 @@ export function FeaturedCategories({
         <SectionHeader
           eyebrow="Browse by Type"
           title="Featured Categories"
-          description="Core silhouettes and signature lines — each carrying the same gothic scrollwork and hand-finished detail."
+          description="Explore our signature collections and curated everyday essentials."
           ctaHref="/categories"
           ctaLabel="View All Categories"
           className="mb-6 md:mb-16"

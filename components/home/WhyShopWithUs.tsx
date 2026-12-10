@@ -39,7 +39,7 @@ const BENEFITS = [
   },
   {
     title: "Easy Returns",
-    body: "Unworn pieces in original packaging can be returned within 30 days — no questions, no ceremony.",
+    body: "If your product arrives damaged, it can be returned within 7 days of delivery for a full refund.",
     color: "#FF0055",
     badge: "30-DAY GUARANTEE",
     icon: (
@@ -57,7 +57,7 @@ export function WhyShopWithUs() {
         <SectionHeader
           eyebrow="The Qusay Promise"
           title="Why Shop With Us"
-          description="Four quiet assurances behind every relic that leaves the workshop."
+          description="Quality craftsmanship, fast domestic shipping, and dependable service."
           className="mb-6 md:mb-8"
         />
 

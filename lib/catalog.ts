@@ -105,7 +105,7 @@ export function normalizeProduct(row: RawProduct): Product {
     details: stripLineFromDetails(details),
     shippingInfo: asString(
       row.shippingInfo,
-      "Ships in 2–4 business days. Free returns within 30 days."
+      "Ships in 2–4 business days. Damaged products can be returned within 7 days for a full refund."
     ),
     reviews: asReviews(row.reviews),
     video: video ? asString(video) : undefined,

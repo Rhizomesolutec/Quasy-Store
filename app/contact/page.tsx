@@ -28,7 +28,7 @@ const FAQ = [
   },
   {
     title: "What is your return policy?",
-    content: "Unworn pieces in original packaging can be returned within 30 days for a full refund.",
+    content: "If your product arrives damaged, it can be returned within 7 days of delivery for a full refund.",
   },
   {
     title: "Is the silver hypoallergenic?",

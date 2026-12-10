@@ -19,9 +19,9 @@ export function NewArrivalsShowcase({ products }: { products: Product[] }) {
       <div className="max-w-7xl mx-auto px-4 md:px-12 lg:px-24">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
           <SectionHeader
-            eyebrow="Just Restored"
+            eyebrow="Just Landed"
             title="New Arrivals"
-            description="Freshly cast, freshly catalogued. The newest relics to enter the vault."
+            description="Our latest pieces, freshly added to the store."
             align="left"
             className="mb-0"
           />

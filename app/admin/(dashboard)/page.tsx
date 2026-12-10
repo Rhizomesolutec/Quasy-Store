@@ -529,7 +529,7 @@ export default function AdminDashboard() {
     setFormVariantLabel("");
     setFormTagline("");
     setFormDescription("");
-    setFormShippingInfo("Ships in 2–4 business days. Free returns within 30 days.");
+    setFormShippingInfo("Ships in 2–4 business days. Damaged products can be returned within 7 days for a full refund.");
     setFormVideo("");
     setFormImages([]);
     setFormDetailsText("");

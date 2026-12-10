@@ -200,7 +200,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
             </h2>
             <div className="w-16 md:w-24 h-[2px] bg-gradient-to-r from-[#E50914] via-[#FF2A45] to-[#E50914] mx-auto mb-4 md:mb-8 shadow-[0_0_8px_rgba(229,9,20,0.4)]" />
             <p className="font-mono text-xs md:text-base text-[#F5F2EF]/70 max-w-2xl mx-auto leading-relaxed">
-              Freshly released chains and bracelets from Qusay Store — updated automatically whenever new drops arrive.
+              Distinctive chains and bracelets crafted for everyday bold wear.
             </p>
           </div>
 

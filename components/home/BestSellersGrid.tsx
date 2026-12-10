@@ -13,7 +13,7 @@ export function BestSellersGrid({ products }: { products: Product[] }) {
         <SectionHeader
           eyebrow="Customer Favourites"
           title="Best Sellers"
-          description="The pieces our collectors return for — proven, trending, and rarely in stock for long."
+          description="Our most-loved pieces, chosen and worn by our community."
           ctaHref="/best-sellers"
           ctaLabel="Shop Best Sellers"
           className="mb-6 md:mb-8"

@@ -51,12 +51,6 @@ export default async function Home() {
       <BrandStoryPreview />
       <NewsletterSubscription />
       <FaqPreview />
-
-      <div className="w-full flex flex-col items-center justify-end pb-8 pt-6 border-t border-white/[0.04]">
-        <p className="font-sans text-xs tracking-widest text-[#F5F2EF]/40 uppercase">
-          © 1924 The Arachnid Requiem
-        </p>
-      </div>
     </main>
   );
 }

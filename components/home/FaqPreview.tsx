@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
   {
     title: "What is your return policy?",
     content:
-      "Unworn pieces in original packaging can be returned within 30 days for a full refund. Relics are packaged in dark cedar coffrets.",
+      "If your product arrives damaged, it can be returned within 7 days of delivery for a full refund.",
   },
   {
     title: "Is the silver hypoallergenic?",
@@ -30,7 +30,7 @@ export function FaqPreview() {
         <SectionHeader
           eyebrow="Questions"
           title="Frequently Asked"
-          description="Quick answers before you reach the workshop."
+          description="Quick answers on shipping, returns, and care."
           className="mb-6 md:mb-8"
         />
 

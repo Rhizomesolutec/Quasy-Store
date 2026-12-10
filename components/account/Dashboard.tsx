@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatPrice } from "@/lib/utils";
-import { SHARED_SPIDER_IMAGES } from "@/lib/sharedImages";
 
 type Tab = "overview" | "orders" | "addresses" | "wishlist" | "settings";
 
@@ -18,11 +17,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "settings", label: "Settings" },
 ];
 
-const MOCK_ORDERS = [
-  { id: "QS-10482", date: "2026-06-18", status: "Delivered", total: 185, items: 1, image: SHARED_SPIDER_IMAGES.two },
-  { id: "QS-10311", date: "2026-05-02", status: "Shipped", total: 302, items: 2, image: SHARED_SPIDER_IMAGES.three },
-  { id: "QS-10098", date: "2026-03-27", status: "Delivered", total: 96, items: 1, image: SHARED_SPIDER_IMAGES.one },
-];
+const ORDERS: { id: string; date: string; status: string; total: number; items: number; image: string }[] = [];
 
 export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>("overview");
@@ -63,11 +58,10 @@ export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () =
         {tab === "overview" && (
           <div className="space-y-8">
             <h2 className="font-heading text-2xl text-[#F5F2EF]">Account Overview</h2>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               {[
-                { label: "Orders", value: MOCK_ORDERS.length },
+                { label: "Orders", value: ORDERS.length },
                 { label: "Wishlist", value: wishlist.length },
-                { label: "Reward Points", value: 240 },
               ].map((stat) => (
                 <div key={stat.label} className="border border-white/[0.08] p-5 text-center">
                   <p className="font-heading text-3xl text-[#E50914]">{stat.value}</p>
@@ -77,7 +71,16 @@ export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () =
             </div>
             <div>
               <h3 className="font-heading text-lg text-[#F5F2EF] mb-4">Most Recent Order</h3>
-              <OrderRow order={MOCK_ORDERS[0]} />
+              {ORDERS.length > 0 ? (
+                <OrderRow order={ORDERS[0]} />
+              ) : (
+                <div className="border border-white/[0.08] p-6 text-center space-y-3">
+                  <p className="font-sans text-sm text-[#F5F2EF]/50">No orders placed yet.</p>
+                  <Link href="/shop" className="inline-block font-sans text-xs uppercase tracking-widest text-[#E50914] hover:underline">
+                    Browse Shop →
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -85,9 +88,16 @@ export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () =
         {tab === "orders" && (
           <div className="space-y-6">
             <h2 className="font-heading text-2xl text-[#F5F2EF] mb-2">Order History</h2>
-            {MOCK_ORDERS.map((order) => (
-              <OrderRow key={order.id} order={order} />
-            ))}
+            {ORDERS.length > 0 ? (
+              ORDERS.map((order) => <OrderRow key={order.id} order={order} />)
+            ) : (
+              <div className="border border-white/[0.08] p-8 text-center space-y-3">
+                <p className="font-sans text-sm text-[#F5F2EF]/50">You haven&apos;t placed any orders yet.</p>
+                <Link href="/shop" className="inline-block font-sans text-xs uppercase tracking-widest text-[#E50914] hover:underline">
+                  Explore Store →
+                </Link>
+              </div>
+            )}
           </div>
         )}
 
@@ -180,7 +190,7 @@ export function Dashboard({ email, onSignOut }: { email: string; onSignOut: () =
   );
 }
 
-function OrderRow({ order }: { order: (typeof MOCK_ORDERS)[number] }) {
+function OrderRow({ order }: { order: (typeof ORDERS)[number] }) {
   return (
     <div className="flex items-center gap-4 border border-white/[0.08] p-4">
       <div className="relative w-14 aspect-[4/5] bg-black rounded-sm overflow-hidden flex-shrink-0">

@@ -33,15 +33,14 @@ export function BrandStoryPreview() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          <Eyebrow className="mb-2 sm:mb-3">Since 1924</Eyebrow>
+          <Eyebrow className="mb-2 sm:mb-3">ESTD 2025</Eyebrow>
           <h2 className="font-heading text-base sm:text-2xl md:text-4xl text-[#F5F2EF] leading-[1.15] mb-3 sm:mb-4">
-            We didn&apos;t design this collection.{" "}
-            <span className="text-[#E50914]">We excavated it.</span>
+            Made in the shadows.{" "}
+            <span className="text-[#E50914]">Worn in the light.</span>
           </h2>
           <Divider className="hidden sm:block mb-2 sm:mb-4" />
           <p className="hidden sm:block font-mono text-xs md:text-sm text-[#F5F2EF]/70 leading-relaxed mb-6">
-            When the original moulds resurfaced in 2019, most were unusable. What survived was enough —
-            and Qusay Store exists to finish what that first workshop started, slowly and without cutting corners.
+            Qusay Store curates handmade jewelry, hand-picked apparel, Qusay Made originals, toys, and crystals — crafted and chosen with character.
           </p>
           <LinkButton
             href="/about"

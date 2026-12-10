@@ -21,7 +21,9 @@ export default function Footer() {
         <div>
           <p className="font-heading text-xl tracking-widest text-[#F5F2EF] mb-3">{STORE.name}</p>
           <p className="font-sans text-xs text-[#F5F2EF]/50 leading-relaxed max-w-xs">
-            Gothic fine jewelry, hand-finished in tarnished silver. Cast slowly, packed with care.
+            Made in the shadows
+            <br />
+            Worn in the light
           </p>
         </div>
 
@@ -72,7 +74,7 @@ export default function Footer() {
 
       <div className="border-t border-white/[0.06] px-4 md:px-12 lg:px-24 py-4">
         <p className="max-w-7xl mx-auto font-sans text-[10px] uppercase tracking-widest text-[#F5F2EF]/30">
-          © {new Date().getFullYear()} {STORE.displayName} · {STORE_ADDRESS}
+          © 2025 {STORE.displayName} · {STORE_ADDRESS}
         </p>
       </div>
     </footer>
