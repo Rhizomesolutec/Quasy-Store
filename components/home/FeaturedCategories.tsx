@@ -16,10 +16,10 @@ const PREFERRED_ORDER = [
 ];
 
 const FALLBACK_IMAGES: Record<string, string> = {
-  Necklaces: encodeURI("/images/Nacklace/Spider Collection/vol 2/vol 2.webp"),
-  "Glow Dark Necklace": encodeURI("/images/Nacklace/Glow dark nacklace/vol 11/vol 11.webp"),
-  Bracelets: encodeURI("/images/Nacklace/Bracelet/Bracelet 1.webp"),
-  "Denim Sling Bag": encodeURI("/images/Nacklace/Denim Sling Bag/Bag 1/Denim sling bag 1.webp"),
+  Necklaces: "/images/backgrounds/spider-vol-2.webp",
+  "Glow Dark Necklace": "/images/backgrounds/glow-vol-11.webp",
+  Bracelets: "/images/backgrounds/bracelet-1.webp",
+  "Denim Sling Bag": encodeURI("/images/showcase/Hand Made/bag.webp"),
 };
 
 const DEFAULT_FALLBACK_IMAGE = "/images/spider-1.webp";

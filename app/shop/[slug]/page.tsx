@@ -42,10 +42,12 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getCatalogProductBySlug(slug);
+  const [product, { products }] = await Promise.all([
+    getCatalogProductBySlug(slug),
+    getCatalogProducts(),
+  ]);
   if (!product) notFound();
 
-  const { products } = await getCatalogProducts();
   const related = filterRelated(products, product, 4);
 
   return (

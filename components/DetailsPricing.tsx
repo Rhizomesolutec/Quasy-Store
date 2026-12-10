@@ -7,129 +7,6 @@ import { ProductImage } from "@/components/ui/ProductImage";
 import { productLineName } from "@/lib/showcase";
 import type { Product } from "@/lib/types";
 
-const SHOWS_GRID = [
-  {
-    id: "1",
-    channelNo: "01",
-    name: "The Arachnid Requiem",
-    price: 185,
-    badgeColor: "#E50914",
-    headerLabel: "THE FRESH REQUIEM",
-    image: encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
-    slug: "arachnid-requiem-necklace",
-  },
-  {
-    id: "2",
-    channelNo: "02",
-    name: "The Midnight Glow",
-    price: 210,
-    badgeColor: "#E50914",
-    headerLabel: "SAVED BY THE GLOW",
-    image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 7/vol 7.webp"),
-    slug: "midnight-glow-necklace",
-  },
-  {
-    id: "3",
-    channelNo: "03",
-    name: "Glow Dark Crystal V",
-    price: 198,
-    badgeColor: "#E50914",
-    headerLabel: "TEENAGE MUTANT COVEN",
-    image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 5/vol 5.webp"),
-    slug: "glow-dark-crystal-vol5",
-  },
-  {
-    id: "4",
-    channelNo: "04",
-    name: "Spider Bead Relic III",
-    price: 175,
-    badgeColor: "#E50914",
-    headerLabel: "GOTHIC DOUG",
-    image: encodeURI("/images/Nacklace/Spider Collection/vol 3/vol 3.webp"),
-    slug: "spider-collection-vol3",
-  },
-  {
-    id: "5",
-    channelNo: "05",
-    name: "Cathedral Cuff",
-    price: 152,
-    badgeColor: "#E50914",
-    headerLabel: "POWER RELICS",
-    image: encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
-    slug: "cathedral-cuff",
-  },
-  {
-    id: "6",
-    channelNo: "06",
-    name: "Coven Chain Bracelet",
-    price: 118,
-    badgeColor: "#E50914",
-    headerLabel: "F.R.I.E.N.D.S OF NIGHT",
-    image: encodeURI("/images/Nacklace/Bracelet/Bracelet 11/Bracelet 11.webp"),
-    slug: "coven-chain-bracelet",
-  },
-  {
-    id: "7",
-    channelNo: "07",
-    name: "Obsidian Pendant",
-    price: 165,
-    badgeColor: "#E50914",
-    headerLabel: "MIDNIGHT SPECIAL",
-    image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 4/vol 4.webp"),
-    slug: "obsidian-pendant-necklace",
-  },
-  {
-    id: "8",
-    channelNo: "08",
-    name: "Relic Locket",
-    price: 195,
-    badgeColor: "#E50914",
-    headerLabel: "ARCHIVAL SELECTION",
-    image: "/images/spider-1.webp",
-    slug: "relic-locket-necklace",
-  },
-  {
-    id: "9",
-    channelNo: "09",
-    name: "Glow Dark Crystal VI",
-    price: 205,
-    badgeColor: "#E50914",
-    headerLabel: "SAVED BY THE COVEN",
-    image: encodeURI("/images/Nacklace/Glow dark nacklace/vol 6/vol 6.webp"),
-    slug: "glow-dark-crystal-vol6",
-  },
-  {
-    id: "10",
-    channelNo: "10",
-    name: "Spider Bead Relic IV",
-    price: 180,
-    badgeColor: "#E50914",
-    headerLabel: "GOTHIC DOUG II",
-    image: encodeURI("/images/Nacklace/Spider Collection/vol 4/var 4.webp"),
-    slug: "spider-collection-vol4",
-  },
-  {
-    id: "11",
-    channelNo: "11",
-    name: "Gothic Pant Hook",
-    price: 165,
-    badgeColor: "#E50914",
-    headerLabel: "DENIM RAMPAGE",
-    image: encodeURI("/images/Nacklace/Pant Hook Chain/Pant Hook Chain 1.webp"),
-    slug: "pant-hook-chain",
-  },
-  {
-    id: "12",
-    channelNo: "12",
-    name: "Gothic Jacket Pin",
-    price: 145,
-    badgeColor: "#E50914",
-    headerLabel: "PINHEAD SHADOWS",
-    image: encodeURI("/images/Nacklace/Jacket pin/Jacket pin 1.webp"),
-    slug: "gothic-jacket-pin",
-  },
-];
-
 function isChainProduct(product: Product): boolean {
   const category = (product.category || "").toLowerCase();
   const name = (product.name || "").toLowerCase();
@@ -159,9 +36,9 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
   const { addItem } = useCart();
   const [addedToast, setAddedToast] = useState<string | null>(null);
 
-  // Featured Shows: newest 12 admin products first; newly added items push oldest out automatically.
+  // Featured Shows: newest 12 admin-added products only; newly added items push oldest out automatically.
   const featuredShows = useMemo(() => {
-    const liveCards = products.slice(0, 12).map((p, idx) => ({
+    return products.slice(0, 12).map((p, idx) => ({
       id: p.id,
       channelNo: String(idx + 1).padStart(2, "0"),
       name: p.name,
@@ -169,22 +46,6 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
       image: p.images[0] || "/images/spider-1.webp",
       slug: p.slug,
     }));
-
-    if (liveCards.length >= 12) return liveCards;
-
-    const existingSlugs = new Set(liveCards.map((c) => c.slug));
-    const fallbackCards = SHOWS_GRID.filter((s) => !existingSlugs.has(s.slug))
-      .slice(0, 12 - liveCards.length)
-      .map((s, i) => ({
-        id: s.id,
-        channelNo: String(liveCards.length + i + 1).padStart(2, "0"),
-        name: s.name,
-        price: s.price,
-        image: s.image,
-        slug: s.slug,
-      }));
-
-    return [...liveCards, ...fallbackCards];
   }, [products]);
 
   // Spotlight: newest Chain/Necklace item + newest Bracelet/Cuff item from admin.
@@ -201,9 +62,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           slug: chainMatch.slug,
           name: chainMatch.name,
           price: chainMatch.price,
-          image:
-            chainMatch.images[0] ||
-            encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
+          image: chainMatch.images[0] || "/images/backgrounds/spider-vol-1.webp",
           description:
             chainMatch.description ||
             chainMatch.tagline ||
@@ -212,18 +71,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           badge: chainMatch.category || "Chain Drop",
           line: productLineName(chainMatch) || "Handmade",
         }
-      : {
-          id: "1",
-          slug: "arachnid-requiem-necklace",
-          name: "The Arachnid Requiem",
-          price: 185,
-          image: encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"),
-          description:
-            "Designed to drape perfectly across the collarbone, the intricate chain links balance the striking weight of the pendant.",
-          variant: "Aged Sterling Silver",
-          badge: "Chain Drop",
-          line: "Handmade",
-        };
+      : null;
 
     const bracelet = braceletMatch
       ? {
@@ -231,9 +79,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           slug: braceletMatch.slug,
           name: braceletMatch.name,
           price: braceletMatch.price,
-          image:
-            braceletMatch.images[0] ||
-            encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
+          image: braceletMatch.images[0] || "/images/backgrounds/bracelet-1.webp",
           description:
             braceletMatch.description ||
             braceletMatch.tagline ||
@@ -243,18 +89,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           badge: braceletMatch.category || "Bracelet Drop",
           line: productLineName(braceletMatch) || "Hand Picked",
         }
-      : {
-          id: "5",
-          slug: "cathedral-cuff",
-          name: "Cathedral Cuff",
-          price: 152,
-          image: encodeURI("/images/Nacklace/Bracelet/Bracelet 6/Bracelet 6.webp"),
-          description:
-            "Sculpted links and oxidized detailing built to sit heavy on the wrist.",
-          variant: "Aged Sterling Silver",
-          badge: "Bracelet Drop",
-          line: "Hand Picked",
-        };
+      : null;
 
     return { chainSpotlight: chain, braceletSpotlight: bracelet };
   }, [products]);
@@ -370,6 +205,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
           </div>
 
           {/* First Product Showcase: Newest Chain Product */}
+          {chainSpotlight && (
           <div className="flex flex-row gap-3 sm:gap-5 md:gap-8 lg:gap-20 items-center">
             <Link
               href={`/shop/${chainSpotlight.slug}`}
@@ -425,8 +261,10 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
               </div>
             </div>
           </div>
+          )}
 
           {/* Second Product Showcase: Newest Bracelet Product */}
+          {braceletSpotlight && (
           <div className="flex flex-row-reverse gap-3 sm:gap-5 md:gap-8 lg:gap-20 items-center">
             <Link
               href={`/shop/${braceletSpotlight.slug}`}
@@ -482,6 +320,7 @@ export default function DetailsPricing({ products = [] }: { products?: Product[]
               </div>
             </div>
           </div>
+          )}
 
         </div>
 

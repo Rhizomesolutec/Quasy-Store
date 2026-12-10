@@ -19,7 +19,7 @@ async function requireAdmin() {
   return cookieStore.get("qusay_admin_session")?.value === "true";
 }
 
-/** Bust storefront caches so new/updated products appear immediately. */
+/** Bust storefront caches so new/updated/deleted products appear immediately. */
 function revalidateStorefront(slug?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/shop");
@@ -27,6 +27,11 @@ function revalidateStorefront(slug?: string) {
   revalidatePath("/new-arrivals");
   revalidatePath("/categories");
   revalidatePath("/collections");
+  revalidatePath("/handmade");
+  revalidatePath("/hand-picked");
+  revalidatePath("/qusay-made");
+  revalidatePath("/toys");
+  revalidatePath("/crystals");
   revalidatePath("/search");
   revalidatePath("/api/products");
   if (slug) {
@@ -46,10 +51,10 @@ function toStoredProduct(body: AdminStoredProduct): AdminStoredProduct {
       body.compareAtPrice === undefined || body.compareAtPrice === null
         ? null
         : Number(body.compareAtPrice),
-    stockCount: Number(body.stockCount) || 0,
+    stockCount: Math.max(0, Number(body.stockCount) || 0),
     isNew: !!body.isNew,
     isBestSeller: !!body.isBestSeller,
-    inStock: body.inStock !== false,
+    inStock: body.inStock !== false && Math.max(0, Number(body.stockCount) || 0) > 0,
     variantLabel: String(body.variantLabel || ""),
     tagline: String(body.tagline || ""),
     description: String(body.description || ""),
@@ -108,29 +113,11 @@ export async function GET() {
 
     const cloud = ((data || []) as AdminStoredProduct[]).map(toStoredProduct);
 
-    // GET is read-only. Never upsert local cache into Supabase here —
-    // that race can resurrect a product right after admin deletes it.
-    if (cloud.length > 0) {
-      return NextResponse.json({
-        products: mapProducts(cloud),
-        storage: "supabase",
-      });
-    }
-
-    const local = await readLocalProducts();
-
-    if (local.length > 0) {
-      return NextResponse.json({
-        products: mapProducts(local),
-        storage: "local",
-        warning: "No products in Supabase yet — showing local cache.",
-      });
-    }
-
+    // GET is strictly read-only from Supabase when reachable — never resurrect
+    // deleted products from local cache when Supabase legitimately has 0 rows.
     return NextResponse.json({
-      products: [],
+      products: mapProducts(cloud),
       storage: "supabase",
-      warning: "No products found in Supabase.",
     });
   } catch (error) {
     console.error("Admin products GET error:", error);
@@ -166,7 +153,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: persistedImages.error }, { status: 400 });
     }
 
-    const productPayload = toStoredProduct({ ...body, images: persistedImages.images });
+    const productPayload = toStoredProduct({
+      ...body,
+      images: persistedImages.images,
+      createdAt: body.createdAt || new Date().toISOString(),
+    });
     const supabase = createAdminClient();
     const { data, error } = await supabase
       .from("products")
@@ -219,6 +210,7 @@ export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id")?.trim();
+    const slug = searchParams.get("slug")?.trim();
 
     if (!id) {
       return NextResponse.json(
@@ -228,7 +220,21 @@ export async function DELETE(request: Request) {
     }
 
     const supabase = createAdminClient();
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    let { data: deletedRows, error } = await supabase
+      .from("products")
+      .delete()
+      .eq("id", id)
+      .select("id, slug");
+
+    if (!error && (!deletedRows || deletedRows.length === 0) && slug) {
+      const bySlug = await supabase
+        .from("products")
+        .delete()
+        .eq("slug", slug)
+        .select("id, slug");
+      deletedRows = bySlug.data;
+      error = bySlug.error;
+    }
 
     const removed = await deleteLocalProduct(id);
 
@@ -245,10 +251,25 @@ export async function DELETE(request: Request) {
       );
     }
 
-    revalidateStorefront(removed?.slug);
+    if (!deletedRows || deletedRows.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Product was not found in the database.",
+        },
+        { status: 404 }
+      );
+    }
+
+    const deletedSlug =
+      (deletedRows[0] as { slug?: string } | undefined)?.slug ||
+      slug ||
+      removed?.slug;
+    revalidateStorefront(deletedSlug);
 
     return NextResponse.json({
       success: true,
+      deletedId: id,
       product: removed,
       storage: "supabase",
     });

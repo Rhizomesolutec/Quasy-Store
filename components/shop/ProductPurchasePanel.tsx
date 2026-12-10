@@ -23,10 +23,15 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   }, [product.id]);
 
   useEffect(() => {
-    const onScroll = () => setIsStickyBarVisible(window.scrollY > 560);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => {
+      const next = window.scrollY > 560;
+      setIsStickyBarVisible((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const maxQty = product.stockCount > 0 ? product.stockCount : 99;
 
   const handleAddToCart = () => {
     addItem(
@@ -106,14 +111,14 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
         <div className="mt-8 flex items-stretch gap-3">
           <div className="flex items-center border border-white/[0.12]">
             <button
-              onClick={() => setQuantity((q) => clamp(q - 1, 1, 99))}
+              onClick={() => setQuantity((q) => clamp(q - 1, 1, maxQty))}
               className="px-3.5 h-full text-[#F5F2EF]/60 hover:text-[#F5F2EF] transition-colors"
             >
               −
             </button>
             <span className="px-4 font-mono text-sm text-[#F5F2EF] min-w-[2.5rem] text-center">{quantity}</span>
             <button
-              onClick={() => setQuantity((q) => clamp(q + 1, 1, 99))}
+              onClick={() => setQuantity((q) => clamp(q + 1, 1, maxQty))}
               className="px-3.5 h-full text-[#F5F2EF]/60 hover:text-[#F5F2EF] transition-colors"
             >
               +
@@ -152,7 +157,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
 
       {/* Sticky Add to Cart Bar */}
       <div
-        className={`fixed bottom-0 left-0 w-full z-30 bg-[#170909]/95 backdrop-blur-md border-t border-white/[0.08] transition-transform duration-300 ${
+        className={`fixed bottom-0 left-0 w-full z-30 bg-[#170909]/98 border-t border-white/[0.08] transition-transform duration-300 ${
           isStickyBarVisible ? "translate-y-0" : "translate-y-full"
         }`}
       >

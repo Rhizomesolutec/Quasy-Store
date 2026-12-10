@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const CATEGORY_IMAGES: Record<string, string> = {
-  Necklaces: encodeURI("/images/Nacklace/Spider Collection/vol 2/vol 2.webp"),
-  "Glow Dark Necklace": encodeURI("/images/Nacklace/Glow dark nacklace/vol 2/vol 2.webp"),
-  Bracelets: encodeURI("/images/Nacklace/Bracelet/Bracelet 1.webp"),
-  "Pant Hook Chain": encodeURI("/images/Nacklace/Pant Hook Chain/Pant Hook Chain 1.webp"),
-  "Denim Sling Bag": encodeURI("/images/Nacklace/Denim Sling Bag/Bag 1/Denim sling bag 1.webp"),
-  "Key Chain": encodeURI("/images/Nacklace/Keychain/Keychain 1/Keychain 1.webp"),
-  "Jacket Pin": encodeURI("/images/Nacklace/Jacket pin/Jacket pin 1.webp"),
-  "Metal Hook Bookmark": encodeURI("/images/Nacklace/Metal hook bookmark/Metal hook bookmark 1/Metal hook bookmark 1.webp"),
+  Necklaces: "/images/backgrounds/spider-vol-2.webp",
+  "Glow Dark Necklace": "/images/backgrounds/glow-vol-2.webp",
+  Bracelets: "/images/backgrounds/bracelet-1.webp",
+  "Pant Hook Chain": encodeURI("/images/showcase/Hand Made/handmade-pant-chain.webp"),
+  "Denim Sling Bag": encodeURI("/images/showcase/Hand Made/bag.webp"),
+  "Key Chain": encodeURI("/images/showcase/Hand Made/keychain2.webp"),
+  "Jacket Pin": "/images/spider-1.webp",
+  "Metal Hook Bookmark": "/images/spider-2.webp",
   "Resin necklace": encodeURI("/images/showcase/Hand Made/handmade-resin-necklace.webp"),
   Hoodie: encodeURI("/images/showcase/Hand Picked/hoodi.webp"),
 };
@@ -43,7 +43,7 @@ export default async function CategoriesPage() {
         title="Categories"
         description="Core silhouettes and signature lines — each carrying the same gothic scrollwork and hand-finished detail."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Categories" }]}
-        bgImage={encodeURI("/images/Nacklace/Pant Hook Chain/Pant Hook Chain 2.webp")}
+        bgImage="/images/backgrounds/pant-hook-2.webp"
       />
 
       <section className="w-full px-4 md:px-12 lg:px-24 py-20 max-w-6xl">

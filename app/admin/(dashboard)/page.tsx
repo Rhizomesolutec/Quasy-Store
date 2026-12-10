@@ -35,6 +35,7 @@ interface DBProduct {
   id: string;
   slug: string;
   name: string;
+  line?: string;
   category: string;
   collection: string;
   price: number;
@@ -113,6 +114,7 @@ export default function AdminDashboard() {
   const [isNewProduct, setIsNewProduct] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [productToDelete, setProductToDelete] = useState<DBProduct | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState(false);
 
   // Category addition form
   const [newCatName, setNewCatName] = useState("");
@@ -478,15 +480,17 @@ export default function AdminDashboard() {
 
   const confirmDeleteProduct = async () => {
     const p = productToDelete;
-    if (!p) return;
+    if (!p || deletingProduct) return;
 
+    setDeletingProduct(true);
     try {
-      const res = await fetch(`/api/admin/products?id=${encodeURIComponent(p.id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/admin/products?id=${encodeURIComponent(p.id)}&slug=${encodeURIComponent(p.slug)}`,
+        { method: "DELETE" }
+      );
       const result = await res.json().catch(() => ({}));
 
-      if (!res.ok) {
+      if (!res.ok || result?.success === false) {
         setNotice({ type: "error", message: result?.error || "Failed to delete product." });
         return;
       }
@@ -497,16 +501,19 @@ export default function AdminDashboard() {
         setIsProductModalOpen(false);
       }
       setNotice({ type: "success", message: "Product deleted successfully." });
+      void fetchData({ quiet: true });
     } catch (err) {
       console.error(err);
       setNotice({ type: "error", message: "Failed to delete product. Please try again." });
+    } finally {
+      setDeletingProduct(false);
     }
   };
 
   // Open Add Product Modal
   const openAddProductModal = () => {
     setIsNewProduct(true);
-    setFormId(Math.floor(1000 + Math.random() * 9000).toString());
+    setFormId(Date.now().toString());
     setFormName("");
     setFormSlug("");
     setFormLine("Handmade");
@@ -537,6 +544,7 @@ export default function AdminDashboard() {
     setFormName(p.name);
     setFormSlug(p.slug);
     const savedLine =
+      p.line ||
       parseLineFromDetails(p.details) ||
       SHOWCASE_LINES.find((line) => line.name.toLowerCase() === p.category.toLowerCase())?.name ||
       "";
@@ -1392,10 +1400,11 @@ export default function AdminDashboard() {
               </button>
               <button
                 type="button"
+                disabled={deletingProduct}
                 onClick={() => void confirmDeleteProduct()}
-                className="border border-[#E50914] bg-[#E50914]/20 hover:bg-[#E50914] text-[#F5F2EF] px-4 py-2 text-xs uppercase tracking-widest transition-all"
+                className="border border-[#E50914] bg-[#E50914]/20 hover:bg-[#E50914] text-[#F5F2EF] px-4 py-2 text-xs uppercase tracking-widest transition-all disabled:opacity-50"
               >
-                Delete
+                {deletingProduct ? "Deleting..." : "Delete"}
               </button>
             </div>
           </div>

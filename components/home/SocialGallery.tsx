@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
 
 const GALLERY = [
-  { src: encodeURI("/images/Nacklace/Spider Collection/vol 1/vol 1.webp"), color: "#FF0055" },
-  { src: encodeURI("/images/Nacklace/Glow dark nacklace/vol 2/vol 2.webp"), color: "#00FF66" },
-  { src: encodeURI("/images/Nacklace/Spider Collection/vol 5/vol 5.webp"), color: "#00F0FF" },
-  { src: encodeURI("/images/Nacklace/Glow dark nacklace/vol 5/vol 5.webp"), color: "#FFE600" },
+  { src: "/images/backgrounds/spider-vol-1.webp", color: "#FF0055" },
+  { src: "/images/backgrounds/glow-vol-2.webp", color: "#00FF66" },
+  { src: "/images/backgrounds/spider-vol-5.webp", color: "#00F0FF" },
+  { src: "/images/backgrounds/glow-vol-5.webp", color: "#FFE600" },
 ];
 
 export function SocialGallery() {

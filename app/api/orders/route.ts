@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/utils/supabase/admin";
 
 export const runtime = "nodejs";
@@ -173,6 +174,74 @@ export async function POST(request: Request) {
         { error: saved.error.message || "Failed to save order." },
         { status: 502 }
       );
+    }
+
+    // Automatically decrement stockCount for every ordered product (e.g. 30 -> 27).
+    const qtyByKey = new Map<string, { productId: string; slug: string; quantity: number }>();
+    for (const item of items) {
+      const key = item.productId || item.slug;
+      if (!key) continue;
+      const existing = qtyByKey.get(key);
+      if (existing) {
+        existing.quantity += item.quantity;
+      } else {
+        qtyByKey.set(key, {
+          productId: item.productId,
+          slug: item.slug,
+          quantity: item.quantity,
+        });
+      }
+    }
+
+    const updatedSlugs: string[] = [];
+    for (const entry of qtyByKey.values()) {
+      try {
+        let productRow: { id: string; slug?: string; stockCount?: number } | null = null;
+
+        if (entry.productId) {
+          const { data } = await supabase
+            .from("products")
+            .select("id, slug, stockCount")
+            .eq("id", entry.productId)
+            .maybeSingle();
+          if (data) productRow = data as { id: string; slug?: string; stockCount?: number };
+        }
+
+        if (!productRow && entry.slug) {
+          const { data } = await supabase
+            .from("products")
+            .select("id, slug, stockCount")
+            .eq("slug", entry.slug)
+            .maybeSingle();
+          if (data) productRow = data as { id: string; slug?: string; stockCount?: number };
+        }
+
+        if (!productRow) continue;
+
+        const currentStock = Math.max(0, Number(productRow.stockCount) || 0);
+        const nextStock = Math.max(0, currentStock - entry.quantity);
+        const nextInStock = nextStock > 0;
+
+        const { error: stockError } = await supabase
+          .from("products")
+          .update({ stockCount: nextStock, inStock: nextInStock })
+          .eq("id", productRow.id);
+
+        if (stockError) {
+          console.error(`Stock update failed for product ${productRow.id}:`, stockError.message);
+        } else if (productRow.slug) {
+          updatedSlugs.push(productRow.slug);
+        }
+      } catch (stockErr) {
+        console.error("Stock decrement error:", stockErr);
+      }
+    }
+
+    revalidatePath("/", "layout");
+    revalidatePath("/shop");
+    revalidatePath("/api/products");
+    for (const slug of updatedSlugs) {
+      revalidatePath(`/shop/${slug}`);
     }
 
     return NextResponse.json({

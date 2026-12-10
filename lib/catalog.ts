@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { PRODUCTS, CATEGORIES } from "@/lib/products";
 import { normalizeImageList } from "@/lib/productImage";
@@ -145,7 +146,7 @@ function staticCatalog(): CatalogResult {
  * Falls back to the static PRODUCTS seed if cloud is empty/unreachable.
  * Always fetches fresh data (no Next fetch cache) so admin additions appear immediately.
  */
-export async function getCatalogProducts(): Promise<CatalogResult> {
+export const getCatalogProducts = cache(async (): Promise<CatalogResult> => {
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase.from("products").select("*");
@@ -174,11 +175,11 @@ export async function getCatalogProducts(): Promise<CatalogResult> {
     console.warn("Catalog fetch from Supabase failed:", formatSupabaseError(err));
     return staticCatalog();
   }
-}
+});
 
-export async function getCatalogProductBySlug(
+export const getCatalogProductBySlug = cache(async (
   slug: string
-): Promise<Product | undefined> {
+): Promise<Product | undefined> => {
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase
@@ -196,7 +197,7 @@ export async function getCatalogProductBySlug(
 
   const { products } = await getCatalogProducts();
   return products.find((p) => p.slug === slug);
-}
+});
 
 export async function getCatalogProductById(
   id: string
